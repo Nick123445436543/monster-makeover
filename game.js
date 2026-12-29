@@ -6,6 +6,14 @@ MM.Game = (function () {
   function layer() { var c = document.createElement('canvas'); c.width = X.w * K; c.height = X.h * K; var g = c.getContext('2d'); g.setTransform(K, 0, 0, K, -X.x * K, -X.y * K); return { c: c, g: g }; }
   function wipe(l) { l.g.save(); l.g.setTransform(1, 0, 0, 1, 0, 0); l.g.clearRect(0, 0, l.c.width, l.c.height); l.g.restore(); }
   var s = { n: 0, mode: 'walk', t: 0, clock: 0, parts: [], served: 0, body: layer(), old: layer(), mud: layer(), foam: layer(), before: null, after: null, ptr: { x: 0, y: 0, in: false, down: false }, lean: 0, leanV: 0, squash: 0, squashV: 0 };
+  // what lasts: monsters done, things unlocked, and the look of every monster in the album
+  var KEY = 'monstermakeover_save_v1', ALL = { color: Object.keys(B.COLORS), horns: B.HORNS, outfit: B.OUTFITS }, save = { n: 0, got: 0, album: {} };
+  try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && o.album && o.n >= 0 && o.got >= 0) save = o; } catch (e) {}
+  s.n = save.n; s.save = save; function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+  function owned(kind) { var o = ALL[kind].slice(0, B.START); B.UNLOCK.slice(0, save.got).forEach(function (u) { if (u[0] === kind) o.push(u[1]); }); return o; }
+  function coming() { return B.UNLOCK[save.got] || null; }
+  function who(n) { return n % A.WHO.length; }
+  function wishFor(n) { if (B.WISHES[n]) return B.WISHES[n]; var w = { color: pick(owned('color')), horns: pick(owned('horns')), outfit: pick(owned('outfit')) }, u = B.UNLOCK[save.got - 1]; if (u && n <= B.UNLOCK.length) w[u[0]] = u[1]; return w; }
   function area(x, y) { return Math.min(B.COLS - 1, Math.max(0, Math.floor((x - X.x) / X.w * B.COLS))) + B.COLS * Math.min(B.ROWS - 1, Math.max(0, Math.floor((y - X.y) / X.h * B.ROWS))); }
   function between(r) { return r[0] + rnd() * (r[1] - r[0]); }
   function cx(i) { return X.x + (i % GW + 0.5) * B.CELL; } function cy(i) { return X.y + (Math.floor(i / GW) + 0.5) * B.CELL; }
@@ -14,8 +22,7 @@ MM.Game = (function () {
   function pick(o) { return o[Math.floor(rnd() * o.length)]; }
 
   function customer() {
-    var w = B.WISHES[s.n] || { who: s.n % A.WHO.length, color: pick(Object.keys(B.COLORS)), horns: pick(B.HORNS), outfit: pick(B.OUTFITS) };
-    s.wish = w; s.M = A.WHO[w.who]; s.look = { color: null, horns: null, outfit: null }; s.mode = 'walk'; s.t = 0; s.tool = 0; s.idle = 0; s.touched = false; s.stars = 0; s.dye = 1; s.shines = []; s.wait = 0; s.steps = 0; s.after = null; s.jump = 0; s.peeks = B.PEEKS; s.peek = 0; s.flip = 0; s.hid = false; s.used = {}; s.known = false; s.adNote = 0;
+    var w = wishFor(s.n); s.wish = w; s.who = who(s.n); s.M = A.WHO[s.who]; s.gift = null; s.saved = false; s.album = false; s.look = { color: null, horns: null, outfit: null }; s.mode = 'walk'; s.t = 0; s.tool = 0; s.idle = 0; s.touched = false; s.stars = 0; s.dye = 1; s.shines = []; s.wait = 0; s.steps = 0; s.after = null; s.jump = 0; s.peeks = B.PEEKS; s.peek = 0; s.flip = 0; s.hid = false; s.used = {}; s.known = false; s.adNote = 0;
     paint(); dirty(); hairy(); begin(0); s.before = MM.Render.photo(); s.wishPic = MM.Render.wish(w, s.M); s.cards = MM.Render.cards(s.M); au.play('grumble');
   }
   function dirty() {
@@ -84,13 +91,14 @@ MM.Game = (function () {
     if (s.n < B.AD.FROM || s.used[k] || !MM.Y8.canAd()) return false;
     if (k === 'super') return s.mode === 'work' && B.ORDER[s.tool] === 'sponge' && !s.wait;
     if (k === 'peek') return hidden() && !s.peeks;
+    if (k === 'item') return s.mode === 'work' && B.ORDER[s.tool] === 'style' && !!coming(); // the next new thing, early
     return s.mode === 'done' && s.stars < 3 && s.starsShown >= 3; // 'retry'
   }
   function watch(k) { // paid only when the ad was seen to the end, and only for the monster it was watched for
     if (!offer(k)) return; var n = s.n; s.ptr.down = false;
     MM.Y8.ad('reward', k, function (paid) {
       s.idle = 0; if (!paid) { s.adNote = B.AD.NOTE; au.play('miss'); return; } if (s.n !== n) return; s.used[k] = true; au.play('tool');
-      if (k === 'peek') s.peek = B.PEEK; if (k === 'retry' && s.mode === 'done') { s.mode = 'work'; s.t = 0; s.jump = 0; s.known = true; s.parts = []; }
+      if (k === 'peek') s.peek = B.PEEK; if (k === 'item') { var c = coming(); if (c) { save.got++; store(); choose(c[0], c[1]); } } if (k === 'retry' && s.mode === 'done') { s.mode = 'work'; s.t = 0; s.jump = 0; s.known = true; s.parts = []; }
     });
   }
   function hint() { // where the pointing hand should work, or null
@@ -102,12 +110,14 @@ MM.Game = (function () {
     var c = s.cell[t], x = 0, y = 0, w = 0; for (var i = 0; i < c.length; i++) if (area(cx(i), cy(i)) === best) { x += cx(i) * c[i]; y += cy(i) * c[i]; w += c[i]; } return { x: x / w, y: y / w };
   }
   function choose(kind, v) {
-    if (s.mode !== 'work' || B.ORDER[s.tool] !== 'style' || s.look[kind] === v) return; s.idle = 0;
+    if (s.mode !== 'work' || B.ORDER[s.tool] !== 'style' || s.look[kind] === v || owned(kind).indexOf(v) < 0) return; s.idle = 0;
     if (kind === 'color') { wipe(s.old); s.old.g.save(); s.old.g.setTransform(1, 0, 0, 1, 0, 0); s.old.g.drawImage(s.body.c, 0, 0); s.old.g.restore(); s.dye = 0; au.play('dye'); } else au.play('pick');
     s.look[kind] = v; if (kind !== 'horns') paint(); s.squashV += 2.6; for (var i = 0; i < 12; i++) part({ k: 'star', x: (rnd() - 0.5) * 360, y: (kind === 'horns' ? -240 : 40) + (rnd() - 0.5) * 160, vx: 0, vy: -50, g: 0, life: 0.6, s: 9 + rnd() * 14 });
   }
   function ready() { return s.mode === 'work' && B.ORDER[s.tool] === 'style' && s.look.color && s.look.horns && s.look.outfit; }
-  function finish() { if (!ready()) return; s.dye = 1; s.hits = ['color', 'horns', 'outfit'].map(function (k) { return s.look[k] === s.wish[k]; }); s.stars = Math.max(1, s.hits.filter(Boolean).length); s.mode = 'done'; s.t = 0; s.starsShown = 0; s.after = MM.Render.photo(); au.play('photo'); au.play('happy'); s.served++; for (var i = 0; i < 70; i++) part({ k: 'confetti', x: (rnd() - 0.5) * 700, y: -420 - rnd() * 300, vx: (rnd() - 0.5) * 90, vy: 120 + rnd() * 120, g: 120, life: 3.2, s: 10 + rnd() * 9, c: pick(['#ff5f7e', '#ffd34f', '#4fc3ff', '#7ddf64', '#b47bff']), r: rnd() * 6, vr: (rnd() - 0.5) * 9 }); }
+  function finish() { if (!ready()) return; s.dye = 1; s.hits = ['color', 'horns', 'outfit'].map(function (k) { return s.look[k] === s.wish[k]; }); s.stars = Math.max(1, s.hits.filter(Boolean).length); s.mode = 'done'; s.t = 0; s.starsShown = 0; s.after = MM.Render.photo(); au.play('photo'); au.play('happy'); s.served++;
+    var l = s.look, old = save.album[s.who]; save.album[s.who] = { color: l.color, horns: l.horns, outfit: l.outfit, stars: Math.max(s.stars, old ? old.stars : 0) };
+    if (!s.saved) { s.saved = true; save.n = s.n + 1; s.gift = coming(); if (s.gift) save.got++; } store(); for (var i = 0; i < 70; i++) part({ k: 'confetti', x: (rnd() - 0.5) * 700, y: -420 - rnd() * 300, vx: (rnd() - 0.5) * 90, vy: 120 + rnd() * 120, g: 120, life: 3.2, s: 10 + rnd() * 9, c: pick(['#ff5f7e', '#ffd34f', '#4fc3ff', '#7ddf64', '#b47bff']), r: rnd() * 6, vr: (rnd() - 0.5) * 9 }); }
   function next() { if (s.mode === 'done' && s.t > B.PHOTO) { s.n++; customer(); } }
 
   function move(x, y) { // pointer in monster units
@@ -129,5 +139,5 @@ MM.Game = (function () {
     if (s.mode === 'done') { var show = Math.min(3, Math.floor((s.t - B.PHOTO) / 0.35) + 1); while (s.starsShown < show) { au.play(s.starsShown < s.stars ? 'star' : 'miss', s.starsShown); s.starsShown++; } s.jump = s.t < B.PHOTO ? Math.abs(Math.sin(s.t * Math.PI / B.PHOTO * 3)) * 60 : 0; }
     s.parts = s.parts.filter(function (q) { q.t += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; return q.t < q.life; }); s.shines = s.shines.filter(function (q) { q.t += dt; return q.t < 0.7; });
   }
-  return { s: s, start: customer, step: step, move: move, down: down, up: up, choose: choose, ready: ready, hidden: hidden, canPeek: canPeek, peek: peek, offer: offer, watch: watch, finish: finish, next: next, progress: progress, mood: mood, hint: hint, fur: fur, K: K };
+  return { s: s, start: customer, step: step, move: move, down: down, up: up, choose: choose, ready: ready, hidden: hidden, canPeek: canPeek, peek: peek, offer: offer, watch: watch, finish: finish, next: next, owned: owned, coming: coming, who: who, album: function (on) { s.album = on; s.idle = 0; s.ptr.down = false; }, progress: progress, mood: mood, hint: hint, fur: fur, K: K };
 })();

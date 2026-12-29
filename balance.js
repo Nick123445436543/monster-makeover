@@ -35,13 +35,16 @@ MM.BAL = {
   AD: { FROM: 1,       // the first customer never sees an ad button
     SUPER_R: 1.55, SUPER_POWER: 0.34, NOTE: 1.8 }, // seconds the "no reward" sign stays
   // looks to choose from: hue, saturation, lightness
-  COLORS: { pink: [335, 82, 68], teal: [174, 62, 46], gold: [43, 95, 57], violet: [265, 62, 63] },
-  HORNS: ['devil', 'ram', 'antler', 'unicorn'],
-  OUTFITS: ['bow', 'sweater', 'denim', 'tutu'],
-  // the first customers always want these; after that the wish is random
+  COLORS: { pink: [335, 82, 68], teal: [174, 62, 46], gold: [43, 95, 57], violet: [265, 62, 63], blue: [212, 86, 58], orange: [18, 92, 58], night: [250, 22, 34] },
+  HORNS: ['devil', 'ram', 'unicorn', 'antler', 'bopper', 'bunny', 'crown'],
+  OUTFITS: ['bow', 'sweater', 'tutu', 'denim', 'scarf', 'cape', 'lei'],
+  START: 3,            // choices per row at the start
+  // one new thing after each monster, in this order
+  UNLOCK: [['outfit', 'denim'], ['color', 'violet'], ['horns', 'antler'], ['outfit', 'scarf'], ['color', 'blue'], ['horns', 'bopper'], ['outfit', 'cape'], ['color', 'orange'], ['horns', 'bunny'], ['outfit', 'lei'], ['color', 'night'], ['horns', 'crown']],
+  // the first customers always want these; after that a random look with the newest thing in it
   WISHES: [
-    { who: 0, color: 'pink', horns: 'ram', outfit: 'bow' },
-    { who: 1, color: 'gold', horns: 'unicorn', outfit: 'tutu' },
-    { who: 2, color: 'violet', horns: 'antler', outfit: 'denim' }
+    { color: 'pink', horns: 'ram', outfit: 'bow' },
+    { color: 'gold', horns: 'unicorn', outfit: 'tutu' },
+    { color: 'violet', horns: 'devil', outfit: 'denim' }
   ]
 };
