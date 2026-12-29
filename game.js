@@ -67,6 +67,11 @@ MM.Game = (function () {
     }
     if (got > 0.05) { s.idle = 0; s.touched = true; } return got;
   }
+  function melt(t, n, end) { // round, uneven stamps, so a finished area never shows its square edge
+    var c = s.cell[t], F = B.MELT, foam = t === 'sponge' ? function (q, a) { s.cell.shower[q] = Math.min(B.FOAM.MAX, s.cell.shower[q] + a); } : null;
+    for (var q = 0; q < c.length; q++) { if ((q % GW + Math.floor(q / GW)) % 2 || area(cx(q), cy(q)) !== n) continue; var r = F.R[0] + (F.R[1] - F.R[0]) * (0.5 + 0.5 * Math.sin(q * 12.9898)); takeOff(c, cx(q), cy(q), r, F.POWER, foam); erase(t === 'sponge' ? s.mud : s.foam, cx(q), cy(q), r, F.POWER); }
+    if (end) c.forEach(function (v, q) { if (area(cx(q), cy(q)) === n) c[q] = 0; });
+  }
   function finishAreas(dt) {
     var t = B.ORDER[s.tool], T = B.TOOLS[t], all = true; if (!T) return; count();
     s.areas.forEach(function (a, n) {
@@ -76,7 +81,7 @@ MM.Game = (function () {
         if (t === 'clipper') s.hair = s.hair.filter(function (h) { if (h.area !== n) return true; part({ k: 'hair', x: h.x, y: h.y, h: h, vx: (rnd() - 0.5) * 120, vy: -60, g: 760, life: 1.2, vr: (rnd() - 0.5) * 8 }); return false; });
       }
       if (a.done && a.fade < B.FADE) { // the last bits go by themselves
-        a.fade += dt; if (t !== 'clipper') { var l = t === 'sponge' ? s.mud : s.foam, g = l.g, end = a.fade >= B.FADE; g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,' + (end ? 1 : 0.16) + ')'; g.fillRect(X.x + (n % B.COLS) * X.w / B.COLS, X.y + Math.floor(n / B.COLS) * X.h / B.ROWS, X.w / B.COLS, X.h / B.ROWS); g.globalCompositeOperation = 'source-over'; if (end) s.cell[t].forEach(function (v, q) { if (area(cx(q), cy(q)) === n) s.cell[t][q] = 0; }); }
+        a.fade += dt; if (t !== 'clipper') melt(t, n, a.fade >= B.FADE);
       }
       if (!a.done || a.fade < B.FADE) all = false;
     });

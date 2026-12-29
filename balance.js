@@ -17,6 +17,7 @@ MM.BAL = {
   FOAM: { PER_STAMP: 3, R: [9, 24], FILL: 5, MAX: 1 },
   HAIR: { EDGE_EVERY: 3, LEN: [48, 92], W: [13, 22], INNER: 34, FRINGE: 13 },
   FADE: 0.35,          // seconds an area takes to lose its last dirt
+  MELT: { R: [26, 64], POWER: 0.1 }, // the soft stamps that do it: size, and share taken off per step
   NEXT_TOOL: 0.75,     // pause between tools
   WALK: 1.5,           // seconds to walk in
   PHOTO: 1.5,          // seconds from the camera flash to the score
