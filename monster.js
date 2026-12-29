@@ -140,7 +140,7 @@ MM.Art = (function () {
   function tooth(g, M, x, y, up) { g.beginPath(); if (M.teeth === 'buck') g.roundRect(x - 10, up ? y - 2 : y - 3, 20, 25, 4); else { g.moveTo(x - 13, y); g.lineTo(x + 13, y); g.lineTo(x, y + (up ? -27 : 31)); } g.closePath(); }
   function face(g, M, c, f) {
     var m = f.mood, my = M.mouth[0], mw = M.mouth[1], sad = 1 - m; g.lineCap = 'round'; g.lineJoin = 'round';
-    if (m > 0.35) { g.fillStyle = 'rgba(255,90,120,' + (m - 0.35) * 0.55 + ')'; [-1, 1].forEach(function (d) { g.beginPath(); g.ellipse(d * (mw + 40), my - 8, 27, 17, 0, 0, TAU); g.fill(); }); }
+    if (m > 0.35) { g.fillStyle = 'rgba(255,92,138,' + (m - 0.35) * 0.95 + ')'; [-1, 1].forEach(function (d) { g.beginPath(); g.ellipse(d * (mw + 40), my - 8, 27, 17, 0, 0, TAU); g.fill(); }); }
     M.eyes.forEach(function (e, i) {
       var r = e[2], shut = f.shut, side = e[0] < 0 ? -1 : e[0] > 0 ? 1 : 0, lid = Math.max(shut, sad * 0.48);
       g.save(); g.translate(e[0], e[1]); g.fillStyle = hsl(c, -24); g.beginPath(); g.arc(0, 2, r + 7, 0, TAU); g.fill();

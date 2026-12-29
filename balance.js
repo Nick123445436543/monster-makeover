@@ -5,30 +5,59 @@ MM.BAL = {
   BOX: { x: -340, y: -440, w: 680, h: 800 }, // the area around a monster that can be dirty or hairy
   CELL: 16,            // size of one dirt square
   COLS: 3, ROWS: 4,    // the monster is cleaned in this many areas; each one ends with a shine
-  // The three tools. r: reach, power: share taken off per stamp, gap: distance between stamps,
+  // The cleaning tools. r: reach, power: share taken off per stamp, gap: distance between stamps,
   // done: an area counts as finished when this share is left. drip: how far below the pointer the water still works
   TOOLS: {
     sponge: { r: 60, power: 0.20, gap: 11, done: 0.20 },
     shower: { r: 74, power: 0.30, gap: 14, done: 0.22, drip: 70, still: 0.09 },
-    clipper: { r: 46, gap: 10, done: 0.12 }
+    clipper: { r: 46, gap: 10, done: 0.12 },
+    // things stuck on the monster. n: how many, r: size, snap: how far to drag before it comes off, loose: how much easier each let-go makes it
+    pull: { n: 7, r: 46, snap: 85, loose: 0.34, grab: 40 },
+    slime: { n: 5, r: 58, snap: 235, loose: 0.3, grab: 34 },
+    crack: { n: 8, r: 60, hits: 3, grab: 26, shock: 150 } // hits: taps to break a plate; a breaking plate cracks the ones within this distance
   },
-  ORDER: ['sponge', 'shower', 'clipper', 'style'],
+  // the jobs of each customer; after the last one it goes round again from AGAIN. No clipper: no long hair
+  PLAN: [
+    ['sponge', 'shower', 'clipper', 'style'],
+    ['sponge', 'shower', 'pull', 'clipper', 'style'],
+    ['crack', 'sponge', 'shower', 'clipper', 'style'],
+    ['slime', 'sponge', 'shower', 'clipper', 'style'],
+    ['crack', 'sponge', 'shower', 'pull', 'style'],
+    ['pull', 'slime', 'sponge', 'shower', 'style'],
+    ['sponge', 'shower', 'pull', 'clipper', 'style'],
+    ['slime', 'crack', 'sponge', 'shower', 'style'],
+    ['pull', 'sponge', 'shower', 'clipper', 'style'],
+    ['slime', 'sponge', 'shower', 'pull', 'style'],
+    ['crack', 'sponge', 'shower', 'clipper', 'style'],
+    ['slime', 'crack', 'sponge', 'shower', 'clipper', 'style']
+  ],
+  AGAIN: 4,
+  JUNK: ['leaf', 'fish', 'sock', 'can', 'core', 'duck'],
+  TUG: { LEAN: 1.5, MAX: 170, BACK: 14, KICK: 0.35 }, // how much the monster leans along, how fast a let-go thing springs back, and the recoil
+  SHAKE: { TIME: 1.15, SPEED: 42, LEAN: 15, DROPS: 5 }, // the wet monster shakes itself dry
+  TICKLE: { FAR: 1500, GAP: 4, TIME: 0.8 }, // belly rubbing that makes it giggle, shortest time between giggles, and how long one lasts
   MUD: { BLOBS: 46, R: [38, 92], EMPTY: 0.12 },
   FOAM: { PER_STAMP: 3, R: [9, 24], FILL: 5, MAX: 1 },
   HAIR: { EDGE_EVERY: 3, LEN: [48, 92], W: [13, 22], INNER: 34, FRINGE: 13 },
   FADE: 0.35,          // seconds an area takes to lose its last dirt
   MELT: { R: [26, 64], POWER: 0.1 }, // the soft stamps that do it: size, and share taken off per step
   NEXT_TOOL: 0.75,     // pause between tools
+  IRIS: 0.55,          // seconds the round opening between two monsters takes
   WALK: 1.5,           // seconds to walk in
-  PHOTO: 1.5,          // seconds from the camera flash to the score
+  PHOTO: 2.3,          // seconds from the camera flash to the score
   HINT: { FIRST: 0.5, IDLE: 2.6, STYLE: 5 }, // seconds without progress before the hand shows
   DYE: 0.7,            // seconds a new colour takes to run over the monster
   PARTS: 280,          // most particles at once
   JIGGLE: { K: 170, D: 11, PUSH: 0.55, MAX: 26 },
-  MOOD: { sponge: 0.35, shower: 0.25, clipper: 0.2, style: 0.2 }, // how much each step cheers it up; adds to 1
-  SOUND: { VOLUME: 0.55, SCRUB: 0.5, WATER: 0.32, BUZZ: 0.13, FULL_SPEED: 900 },
-  // the picture turns over when this tool comes up, one entry per customer; the last entry is for everyone after
-  HIDE: [null, 'style', 'clipper', 'shower', 'sponge'],
+  MOOD: { pull: 0.2, slime: 0.2, crack: 0.2, sponge: 0.35, shower: 0.25, clipper: 0.2, style: 0.2 }, // how much each step cheers it up, as shares of the customer's own list
+  SOUND: {
+    VOLUME: 0.7, FULL_SPEED: 900, LOOP_PAD: 0.3, GLIDE: 0.04, SOFTER: 0.2, // FULL_SPEED: pointer speed for the loudest scrubbing
+    LOOPS: { sponge: 0.75, shower: 0.42, clipper: 0.3, slime: 0.7, music: 0.16 }, // recorded, always running, volume at full strength
+    // recorded: [volume, pitch spread, shortest gap in ms, longest seconds]. The bells and clicks are made in audio.js
+    ONE: { grumble: [0.6, 0.08, 300, 1.2], giggle: [0.65, 0.08, 300, 1.2], happy: [0.8, 0.04, 300, 1.5], shake: [0.75, 0.04, 300, 1.5], snap: [0.8, 0.1, 60, 0.7], pluck: [0.7, 0.12, 60, 0.6], crack: [0.7, 0.1, 40, 0.5], shatter: [0.75, 0.08, 40, 1.2] }
+  },
+  // the picture turns over when this many jobs are left, one entry per customer; the last entry is for everyone after
+  HIDE: [null, 1, 2, 3, 4],
   LOOK: 2.5,           // but never before this many seconds of work
   PEEKS: 1, PEEK: 1.6, // peeks per customer, and how long one lasts
   FLIP: 0.3,           // seconds to turn the picture
