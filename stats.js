@@ -12,7 +12,7 @@ MM.Stats = (function () {
   function earn() {
     if (s.free) { styled = true; return; } if (styled) { styled = false; award('dress'); }
     var a = s.save.album, all = MM.Art.WHO.length, done = Object.keys(a); if (s.mode === 'work' && s.tickle > 0) award('tickle'); if (over('teeth')) award('smile'); if (over('bugs')) award('bugs');
-    if (s.save.n > 0) award('clean'); if (s.mode === 'done' && s.stars === 3 && s.blind) award('eye'); if (done.length === all) { award('album'); if (done.every(function (k) { return a[k].stars === 3; })) award('gold'); }
+    if (s.save.n > 0) award('clean'); if (done.filter(function (k) { return a[k].stars === 3; }).length >= MM.BAL.SHARP_EYE) award('eye'); if (done.length === all) { award('album'); if (done.every(function (k) { return a[k].stars === 3; })) award('gold'); }
     if (s.save.stars > 0) K.score(s.save.stars);
   }
   function tell(id) { notes = [{ id: id, title: ACH[id].title, on: K.has(id), l: MM.BAL.TOAST }]; } // tapped in the album
@@ -23,7 +23,7 @@ MM.Stats = (function () {
   function steps(n) { while (first && step < n) send('tutorial_step', ++step); } // the first monster ever, in the order everyone meets it
   var played = 0, input = false, won = false; // the first minutes
   function begin(state) { s = state; first = s.save.n === 0; send('session_start', first ? 1 : 2); }
-  function look() { return { n: s.n, tool: s.tool, mode: s.mode, album: s.album, peeks: s.peeks }; }
+  function look() { return { n: s.n, tool: s.tool, mode: s.mode, album: s.album }; }
   function tick(dt) { // once per picture, not while an ad is up
     var was0 = played; played += dt; [60, 180].forEach(function (n) { if (was0 < n && played >= n) send('alive_' + n, 1); }); if (!won && s.mode === 'work' && (s.doneAreas > 0 || s.tool > 0)) { won = true; send('first_win', played); }
     toast(dt); if (s.mode !== 'walk' || s.t > 0.5) earn();
@@ -32,8 +32,7 @@ MM.Stats = (function () {
     if (was.n !== s.n || !was.mode) { send('monster_start', s.n + 1); was = look(); secs = 0; seen = {}; }
     if (first && s.n === 0) { if (s.touched) steps(1); if (s.mode === 'work') steps(s.tool + 1); if (s.look.color || s.look.horns || s.look.outfit) steps(5); if (s.mode === 'done') steps(6); } else if (first) { steps(7); first = false; }
     if (s.tool > was.tool) { send('time_' + s.order[was.tool], secs); secs = 0; }
-    if (s.peeks < was.peeks) send('peek', s.n + 1);
-    if (s.mode === 'done' && was.mode === 'work') { if (s.used.retry) send('retry_stars', s.stars); else { runs++; s.extra.forEach(function (e) { send('extra', e[0] === 'eye' ? 1 : 2); }); send('time_style', secs); send('monster_done', s.n + 1); send('stars', s.stars); } }
+    if (s.mode === 'done' && was.mode === 'work') { if (s.used.retry) send('retry_stars', s.stars); else { runs++; s.extra.forEach(function (e) { send('golden', e[1]); }); send('time_style', secs); send('monster_done', s.n + 1); send('stars', s.stars); } }
     if (s.mode === 'work' && !s.album) secs += dt;
     if (!s.album) ADS.forEach(function (k, i) { if (!seen[k] && MM.Game.offer(k)) { seen[k] = true; send('ad_offer', i + 1); } }); was = look();
   }

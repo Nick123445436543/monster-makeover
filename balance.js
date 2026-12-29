@@ -1,15 +1,15 @@
 // Every tuning number. Lengths are monster units: a monster is about 600 tall.
 var MM = globalThis.MM || (globalThis.MM = {});
 MM.BAL = {
-  STEP: 1 / 60, MAX_FRAME: 0.1,
+  STEP: 1 / 60, MAX_FRAME: 0.05,
   BOX: { x: -340, y: -440, w: 680, h: 800 }, // the area around a monster that can be dirty or hairy
   CELL: 16,            // size of one dirt square
   COLS: 3, ROWS: 4,    // the monster is cleaned in this many areas; each one ends with a shine
   // The cleaning tools. r: reach, power: share taken off per stamp, gap: distance between stamps,
   // done: an area counts as finished when this share is left. drip: how far below the pointer the water still works
   TOOLS: {
-    sponge: { r: 60, power: 0.20, gap: 11, done: 0.20 },
-    shower: { r: 74, power: 0.30, gap: 14, done: 0.22, drip: 70, still: 0.09 },
+    sponge: { r: 60, power: 0.36, gap: 22, done: 0.20 },
+    shower: { r: 74, power: 0.51, gap: 28, done: 0.22, drip: 70, still: 0.09 },
     clipper: { r: 46, gap: 10, done: 0.12 },
     // things stuck on the monster. n: how many, r: size, snap: how far to drag before it comes off, loose: how much easier each let-go makes it
     pull: { n: 7, r: 46, snap: 85, loose: 0.34, grab: 40 },
@@ -46,16 +46,18 @@ MM.BAL = {
   MUD: { BLOBS: 46, R: [38, 92], EMPTY: 0.12, DRIP: 0.45, DRIP_W: [8, 14], DRIP_L: [26, 78] }, // DRIP: how many of the bigger blobs run down
   FLIES: 4,            // round a filthy monster; they leave as it gets clean
   TWINKLE: 2.2,        // sparkles a second on a clean monster
-  FOAM: { PER_STAMP: 3, R: [9, 24], FILL: 5, MAX: 1 },
+  FOAM: { PER_STAMP: 5, R: [9, 24], FILL: 5, MAX: 1 },
   HAIR: { EDGE_EVERY: 3, LEN: [48, 92], W: [13, 22], INNER: 34, FRINGE: 13 },
   FADE: 0.35,          // seconds an area takes to lose its last dirt
-  MELT: { R: [26, 64], POWER: 0.1 }, // the soft stamps that do it: size, and share taken off per step
+  MELT: { R: [40, 64], POWER: 0.27, EVERY: 3, OUT: 64, STEP: 28, HELP: 1.5 }, // the soft picture that does it: blob sizes, share taken off, how many steps apart, how far it reaches past the area, how much it helps the neighbours
+  SOFT: 1, LEFT: 0.02, // sharpness of the mud and foam pictures; a stamp that takes off less than LEFT is not drawn
   NEXT_TOOL: 0.75,     // pause between tools
   IRIS: 0.55,          // seconds the round opening between two monsters takes
   WALK: 1.5,           // seconds to walk in
   PHOTO: 1.8,          // seconds from the camera flash to the score
   HINT: { FIRST: 0.5, IDLE: 2.6, STYLE: 5 }, // seconds without progress before the hand shows
   DYE: 0.7,            // seconds a new colour takes to run over the monster
+  SHARP: { SLOW: 0.028, FOR: 1.2, STEP: 0.75, LEAST: 0.75 }, // pictures slower than SLOW seconds on average over FOR seconds: draw at STEP of the sharpness, never under LEAST
   PARTS: 280,          // most particles at once
   JIGGLE: { K: 170, D: 11, PUSH: 0.55, MAX: 26 },
   ZOOM: 0.4,           // seconds the close-up of the mouth takes to open or shut
@@ -67,23 +69,17 @@ MM.BAL = {
     // recorded: [volume, pitch spread, shortest gap in ms, longest seconds]. The bells and clicks are made in audio.js
     ONE: { grumble: [0.6, 0.08, 300, 1.2], giggle: [0.65, 0.08, 300, 1.2], happy: [0.8, 0.04, 300, 1.5], shake: [0.75, 0.04, 300, 1.5], snap: [0.8, 0.1, 60, 0.7], pluck: [0.7, 0.12, 60, 0.6], crack: [0.7, 0.1, 40, 0.5], shatter: [0.75, 0.08, 40, 1.2] }
   },
-  // the picture turns over when this many jobs are left, one entry per customer; the last entry is for everyone after
-  HIDE: [null, 1, 2, 3, 4],
-  LOOK: 2.5,           // but never before this many seconds of work
-  PEEKS: 1, PEEK: 1.6, // peeks per customer, and how long one lasts
-  FLIP: 0.3,           // seconds to turn the picture
   // optional ads, each at most once per monster: a rainbow super sponge, the next new thing early, a second try at the look
   AD: { FROM: 1,       // the first customer never sees an ad button
-    SUPER_R: 1.55, SUPER_POWER: 0.34, NOTE: 1.8 }, // seconds the "no reward" sign stays
+    SUPER_R: 1.55, SUPER_POWER: 0.56, NOTE: 1.8 }, // seconds the "no reward" sign stays
   // little extras (hook guide, 29 Dec 2026). GOLD: monster FIRST (0 = first ever) is golden under the dirt, later ones by CHANCE; both give STARS on top
   GOLD: { FIRST: 2, CHANCE: 0.18, STARS: 3, FUR: [45, 100, 60], GLINT: 5 }, // GLINT: sparkles a second
   DUCK: { AT: 3, X: 270, Y: 288, FLY: 0.8, UP: 330, SCALE: 0.95 }, // first monster only: a rubber duck pops out of the mud after AT clean areas, lands beside the monster and squeaks when touched
   RUSH: { AT: 0.6, EVERY: 0.16 }, // first monster, sponge: once this share of the areas is done, the rest go by themselves, one each EVERY seconds
   GIFT: 0.75,          // seconds from the first star to the gift
   CALM: 0.3,           // for people who ask their device for less movement: share of the leaning and shaking left
-  BLIND: 1,            // extra star for three hits from memory, without the peek
+  SHARP_EYE: 5,        // Sharp Eye: this many monsters in the album with three stars
   FREE_SUPER: 1,       // this monster gets the rainbow sponge for free, once
-  EASE: 2,             // after this many monsters in a row with a miss, the picture stays up one job longer
   DAILY: 5,            // stars in the daily gift when there is nothing left to unlock; else it holds the next new thing. No streak
   PRIZE: 2.2,          // seconds the opened gift shows
   EXTRA: 0.45,         // seconds between extra stars on the result screen

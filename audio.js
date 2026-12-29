@@ -38,7 +38,6 @@ MM.Audio = (function () {
     junk: function (k) { if (k === 'duck') { tone(620, 1500, 0.1, 0.3, 'square'); tone(1500, 700, 0.14, 0.22, 'square', 0.11); } if (k === 'can') { tone(1250, 1230, 0.35, 0.22, 'triangle'); tone(2310, 2290, 0.25, 0.12, 'sine', 0.05); } if (k === 'fish') tone(900, 1300, 0.07, 0.2, 'triangle'); }, // the duck squeaks, the can rings
     gasp: function () { tone(330, 980, 0.2, 0.28, 'triangle'); puff(1700, 0.16, 0.25); }, ouch: function () { tone(760, 420, 0.2, 0.22, 'triangle'); }, bling: function () { [7, 9, 11].forEach(function (i, k) { tone(SCALE[i], SCALE[i], 0.5, 0.2, 'sine', k * 0.06); }); },
     chill: function () { for (var i = 0; i < 9; i++) tone(270 + i % 2 * 60, 250, 0.07, 0.17, 'triangle', i * 0.1); }, breathe: function () { tone(300, 620, 0.65, 0.12, 'triangle'); }, achoo: function () { puff(1300, 0.4, 0.9); tone(640, 170, 0.3, 0.32, 'triangle'); },
-    flip: function () { puff(1500, 0.14, 0.45); tone(330, 220, 0.12, 0.15, 'triangle'); },
     photo: function () { puff(5000, 0.07, 0.7); setTimeout(function () { puff(2600, 0.09, 0.5); }, 90); }, star: function (n) { var f = SCALE[n * 2 + 2]; tone(f, f, 0.6, 0.35, 'triangle'); tone(f * 1.5, f * 1.5, 0.6, 0.16); }, miss: function () { tone(210, 150, 0.25, 0.25, 'triangle'); }
   };
   return { init: init, play: function (k, v) { if (!ac || muted || held) return; if (ONE[k]) ONE[k](v); else recorded(k); }, has: function (k) { return !!ONE[k] || !!S.ONE[k] && !!(MM.SND || {})[k]; },

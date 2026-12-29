@@ -7,7 +7,7 @@ MM.CONFIG = { APP_ID: '6b3389bd851b5ce5def1a802', GAME_ID: '316013', TABLE: 'Mos
     clean: { n: 1, title: 'Squeaky Clean', key: 'd8e6efdb6a99d1f75080' }, // finish the first monster
     tickle: { n: 2, title: 'Tickle Time', key: '5ca7f87fc1f67bec3b27' }, // make a monster giggle by rubbing its belly
     smile: { n: 3, title: 'Shiny Smile', key: '58071d44cc03e827a4c6' }, // brush all ten teeth
-    eye: { n: 4, title: 'Sharp Eye', key: '50b6fc05b47fd387a5eb' }, // three stars with the picture turned over, no peek, no second try
+    eye: { n: 4, title: 'Sharp Eye', key: '50b6fc05b47fd387a5eb' }, // three stars on five different monsters
     dress: { n: 5, title: 'Monster Stylist', key: 'ef5ad707392c4294e7ba' }, // give an album monster a new look
     bugs: { n: 6, title: 'Bug Catcher', key: '2714c4f4a9a0faa77129' }, // catch every bug on a monster
     album: { n: 7, title: 'Full Album', key: '210c0630fdbbc66c6639' }, // all twelve monsters

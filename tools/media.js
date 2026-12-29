@@ -30,7 +30,7 @@ function player() { // inside the page
   const box = (a, k, v) => R.boxes().find(b => b[4] === a && (!k || b[5] === k && b[6] === v)); function* click(a, k, v) { let b; while (!(b = box(a, k, v))) yield; yield* to(b[0] + b[2] / 2, b[1] + b[3] / 2, 1000); yield* rest(8); press(); yield* rest(4); lift(); yield* rest(26); }
   function* life() { for (;;) { while (s.mode !== 'work') yield; yield* rest(12);
     while (s.order[s.tool] !== 'style') { const t = s.order[s.tool]; if (s.wait) { yield; continue; } yield* (s.things[t] && t !== 'teeth' ? stuck(t) : rub(t)); }
-    yield* rest(30); if (G.hidden()) { yield* click('peek'); yield* rest(40); } for (const k of ['color', 'horns', 'outfit']) yield* click('pick', k, s.wish[k]); yield* rest(40); yield* click('finish'); while (s.starsShown < 3) yield; yield* rest(110); yield* click('next'); } }
+    yield* rest(30); for (const k of ['color', 'horns', 'outfit']) yield* click('pick', k, s.wish[k]); yield* rest(40); yield* click('finish'); while (s.starsShown < 3) yield; yield* rest(110); yield* click('next'); } }
   window.begin = n => { if (n) { s.save.n = n; s.save.got = Math.min(12, n); s.save.album = {}; s.n = n - 1; s.mode = 'done'; s.t = 99; G.next(); } gen = life(); };
   window.frame = () => { gen && gen.next(); tick(1000 / 60); };
   window.until = (q, max) => { window.fast = 1; const ok = eval('(()=>{const act=s.act[0]?s.act[0].k:"",p=s.act[0]?s.act[0].t/s.act[0].len:0,job=s.order[s.tool];return ' + q + '})'); for (let i = 0; i < (max || 5000); i++) { frame(); if (ok()) { window.fast = 0; tick(0); return i; } } window.fast = 0; tick(0); return -1; }; // on the way there only every sixth picture is drawn
