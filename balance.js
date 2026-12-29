@@ -14,29 +14,33 @@ MM.BAL = {
     // things stuck on the monster. n: how many, r: size, snap: how far to drag before it comes off, loose: how much easier each let-go makes it
     pull: { n: 7, r: 46, snap: 85, loose: 0.34, grab: 40 },
     slime: { n: 5, r: 58, snap: 235, loose: 0.3, grab: 34 },
+    bugs: { n: 6, r: 29, grab: 30, rest: [0.7, 2], far: 170, air: 0.38, high: 70 }, // they hop: seconds between hops, how far, how long in the air, how high
     crack: { n: 8, r: 60, hits: 3, grab: 26, shock: 150 } // hits: taps to break a plate; a breaking plate cracks the ones within this distance
   },
   // the jobs of each customer; after the last one it goes round again from AGAIN. No clipper: no long hair
   PLAN: [
     ['sponge', 'shower', 'clipper', 'style'],
-    ['sponge', 'shower', 'pull', 'clipper', 'style'],
-    ['crack', 'sponge', 'shower', 'clipper', 'style'],
     ['slime', 'sponge', 'shower', 'clipper', 'style'],
-    ['crack', 'sponge', 'shower', 'pull', 'style'],
+    ['crack', 'sponge', 'shower', 'clipper', 'style'],
+    ['sponge', 'shower', 'pull', 'clipper', 'style'],
+    ['bugs', 'crack', 'sponge', 'shower', 'style'],
     ['pull', 'slime', 'sponge', 'shower', 'style'],
     ['sponge', 'shower', 'pull', 'clipper', 'style'],
     ['slime', 'crack', 'sponge', 'shower', 'style'],
-    ['pull', 'sponge', 'shower', 'clipper', 'style'],
+    ['bugs', 'pull', 'sponge', 'shower', 'clipper', 'style'],
     ['slime', 'sponge', 'shower', 'pull', 'style'],
-    ['crack', 'sponge', 'shower', 'clipper', 'style'],
+    ['bugs', 'crack', 'sponge', 'shower', 'clipper', 'style'],
     ['slime', 'crack', 'sponge', 'shower', 'clipper', 'style']
   ],
   AGAIN: 4,
   JUNK: ['leaf', 'fish', 'sock', 'can', 'core', 'duck'],
+  BUGS: ['#8a6cf0', '#ff7a4f', '#2fb8c6', '#f05f95', '#ffc02e', '#5fc25a'],
   TUG: { LEAN: 1.5, MAX: 170, BACK: 14, KICK: 0.35 }, // how much the monster leans along, how fast a let-go thing springs back, and the recoil
   SHAKE: { TIME: 1.15, SPEED: 42, LEAN: 15, DROPS: 5 }, // the wet monster shakes itself dry
   TICKLE: { FAR: 1500, GAP: 4, TIME: 0.8 }, // belly rubbing that makes it giggle, shortest time between giggles, and how long one lasts
-  MUD: { BLOBS: 46, R: [38, 92], EMPTY: 0.12 },
+  MUD: { BLOBS: 46, R: [38, 92], EMPTY: 0.12, DRIP: 0.45, DRIP_W: [8, 14], DRIP_L: [26, 78] }, // DRIP: how many of the bigger blobs run down
+  FLIES: 4,            // round a filthy monster; they leave as it gets clean
+  TWINKLE: 2.2,        // sparkles a second on a clean monster
   FOAM: { PER_STAMP: 3, R: [9, 24], FILL: 5, MAX: 1 },
   HAIR: { EDGE_EVERY: 3, LEN: [48, 92], W: [13, 22], INNER: 34, FRINGE: 13 },
   FADE: 0.35,          // seconds an area takes to lose its last dirt
@@ -49,7 +53,7 @@ MM.BAL = {
   DYE: 0.7,            // seconds a new colour takes to run over the monster
   PARTS: 280,          // most particles at once
   JIGGLE: { K: 170, D: 11, PUSH: 0.55, MAX: 26 },
-  MOOD: { pull: 0.2, slime: 0.2, crack: 0.2, sponge: 0.35, shower: 0.25, clipper: 0.2, style: 0.2 }, // how much each step cheers it up, as shares of the customer's own list
+  MOOD: { bugs: 0.2, pull: 0.2, slime: 0.2, crack: 0.2, sponge: 0.35, shower: 0.25, clipper: 0.2, style: 0.2 }, // how much each step cheers it up, as shares of the customer's own list
   SOUND: {
     VOLUME: 0.7, FULL_SPEED: 900, LOOP_PAD: 0.3, GLIDE: 0.04, SOFTER: 0.2, // FULL_SPEED: pointer speed for the loudest scrubbing
     LOOPS: { sponge: 0.75, shower: 0.42, clipper: 0.3, slime: 0.7, music: 0.16 }, // recorded, always running, volume at full strength

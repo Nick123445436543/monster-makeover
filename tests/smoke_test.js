@@ -1,10 +1,10 @@
 // Plays the game with a real mouse: node tests/smoke_test.js [screenshot folder]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-// The three parts run at the same time; one alone: node tests/smoke_test.js folder 1
+// The five parts run at the same time; one alone: node tests/smoke_test.js folder 1
 const ROOT = path.join(__dirname, '..'), out = process.argv[2], only = process.argv[3]; let fails = 0; const check = (n, ok, i = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (i !== '' ? `  [${i}]` : '')); if (!ok) fails++; };
 const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, q.url === '/' ? 'index.html' : path.normalize(q.url)), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': /js$/.test(q.url) ? 'text/javascript' : 'text/html' }); r.end(d); }));
 if (!only) { // run the parts and add up
-  const kids = [1, 2, 3].map(n => new Promise(r => { const c = require('child_process').spawn(process.execPath, [__filename, out || '', String(n)]); let s = ''; c.stdout.on('data', d => { s += d; }); c.stderr.on('data', d => { s += d; }); c.on('close', code => r([s, code])); }));
+  const kids = [1, 2, 3, 4, 5].map(n => new Promise(r => { const c = require('child_process').spawn(process.execPath, [__filename, out || '', String(n)]); let s = ''; c.stdout.on('data', d => { s += d; }); c.stderr.on('data', d => { s += d; }); c.on('close', code => r([s, code])); }));
   Promise.all(kids).then(a => { let f = 0, p = 0; for (const [s, code] of a) { process.stdout.write(s.replace(/^\d+ failed\n/m, '')); f += (s.match(/^FAIL/gm) || []).length || (code ? 1 : 0); p += (s.match(/^PASS/gm) || []).length; } console.log(p + ' passed, ' + f + ' failed'); process.exit(f ? 1 : 0); });
 } else srv.listen(0, '127.0.0.1', async () => {
   const base = `http://127.0.0.1:${srv.address().port}/`, br = await chromium.launch(), pg = await (await br.newContext({ viewport: { width: 1280, height: 720 } })).newPage(), errs = [], outside = [], SDK = 'https://cdn.y8.com/minimal-sdk/2-0/y8.min.js';
@@ -19,12 +19,12 @@ if (!only) { // run the parts and add up
   const stuck = async (tool, k, name) => { // drag off or break everything that is stuck, one by one
     const v = await st('({x:V.mx,y:V.my,z:V.z})'), t0 = Date.now(), all = await st(`s.things.${k}.length`); let left = all;
     for (let i = 0; i < 60 && left; i++) {
-      const q = await st(`(q=>({x:q.x,y:q.y,n:G.need(q)}))(s.things.${k}[0])`), x = v.x + q.x * v.z, y = v.y + q.y * v.z, d = q.x < 0 ? -1 : 1; await pg.mouse.move(x, y); await pg.mouse.down();
-      if (k !== 'crack') { await pg.mouse.move(x + d * q.n * 0.7 * v.z, y, { steps: 6 }); if (left === all - 1) { await nap(60); await shot(name); } await pg.mouse.move(x + d * q.n * 1.1 * v.z, y, { steps: 4 }); } await pg.mouse.up(); await nap(30); if (k === 'crack' && i === 5) await shot(name); left = await st(`s.things.${k}.length`);
+      const q = await st(`(q=>({x:q.x,y:q.y,n:'${k}'==='pull'||'${k}'==='slime'?G.need(q):0}))(s.things.${k}[0])`), x = v.x + q.x * v.z, y = v.y + q.y * v.z, d = q.x < 0 ? -1 : 1; await pg.mouse.move(x, y); await pg.mouse.down();
+      if (k === 'pull' || k === 'slime') { await pg.mouse.move(x + d * q.n * 0.7 * v.z, y, { steps: 6 }); if (left === all - 1) { await nap(60); await shot(name); } await pg.mouse.move(x + d * q.n * 1.1 * v.z, y, { steps: 4 }); } await pg.mouse.up(); await nap(30); if (i === 3) await shot(name); left = await st(`s.things.${k}.length`);
     }
     try { await wait(`s.tool===${tool + 1}`, 8000); } catch (e) {} check(name + ' can be finished', await st('s.tool') === tool + 1, all + ' things, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
   };
-  const wash = async n => { await wait("s.mode==='work'"); await nap(700); await shot(n + '-1-dirty'); const O = await st('s.order'); for (let i = 0; i < O.length - 1; i++) await (['pull', 'slime', 'crack'].includes(O[i]) ? stuck(i, O[i], `${n}-${i + 2}-${O[i]}`) : rub(i, `${n}-${i + 2}-${O[i]}`)); await nap(500); await shot(n + '-style'); };
+  const wash = async n => { await wait("s.mode==='work'"); await nap(700); await shot(n + '-1-dirty'); const O = await st('s.order'); for (let i = 0; i < O.length - 1; i++) await (['bugs', 'pull', 'slime', 'crack'].includes(O[i]) ? stuck(i, O[i], `${n}-${i + 2}-${O[i]}`) : rub(i, `${n}-${i + 2}-${O[i]}`)); await nap(500); await shot(n + '-style'); };
   try {
     await pg.goto(base); await wait("s.mode==='work'"); await nap(700); check('the hand shows what to do', await st('!!G.hint()'));
     if (only === '1') {
@@ -48,11 +48,21 @@ if (!only) { // run the parts and add up
       const jump = await st(`(()=>{const K=G.K,at=y=>{const d=s.${l}.g.getImageData((-80+340)*K,(y+440)*K,160*K,1).data;let a=0;for(let i=3;i<d.length;i+=4)a+=d[i];return a/(d.length/4)/255};return [Math.abs(at(-43)-at(-37)),at(-140)]})()`); check('a finished patch of ' + name + ' has no hard edge', jump[0] < 0.3 && jump[1] < 0.05, jump.map(v => v.toFixed(2)).join()); await shot('edge-' + name); }
     } if (only === '3') {
     // the other kinds of dirt, the tickle and the free dress-up
-    for (const [n, name] of [[2, 'd'], [5, 'e']]) { await st(`(localStorage.setItem('monstermakeover_save_v1',JSON.stringify({n:${n},got:${n},album:{0:{color:'pink',horns:'ram',outfit:'bow',stars:3}}})),1)`); await pg.reload(); await wash(name); }
+    for (const [n, name] of [[3, 'd'], [8, 'e']]) { await st(`(localStorage.setItem('monstermakeover_save_v1',JSON.stringify({n:${n},got:${n},album:{0:{color:'pink',horns:'ram',outfit:'bow',stars:3}}})),1)`); await pg.reload(); await wash(name); }
     const p0 = await st('({x:V.mx,y:V.my+150*V.z})'); await pg.mouse.click(p0.x, p0.y); await nap(150); check('touching a clean monster tickles it', await st('s.tickle>0')); await shot('tickle');
     const was = await st('JSON.stringify([s.n,s.tool,s.order,s.wish,s.look])'); await click('album'); await nap(150); const b = await pg.evaluate(() => MM.Render.boxes().find(b => b[4] === 'dress')); await pg.mouse.click(b[0] + b[2] / 2, b[1] + b[3] / 2); await nap(400); check('a photo in the album opens the free dress-up', await st("s.free===true&&s.who===0")); await click('pick', 'color', 'teal'); await nap(800); await shot('free'); check('the free dress-up can be finished', await click('finish')); await nap(200); await shot('free-done');
     check('the new look is in the album, the stars stay', await st("s.save.album[0].color==='teal'&&s.save.album[0].stars===3")); check('the monster being cleaned is as it was', await st('JSON.stringify([s.n,s.tool,s.order,s.wish,s.look])') === was && await st('!s.free&&s.album')); await click('shut');
     check('every monster gets a full set of things to remove', await st("(()=>{const bad=[];for(let i=0;i<36;i++){s.n=i;s.mode='done';s.t=99;s.n=i-1;G.next();for(const k in s.things)if(s.things[k].length!==MM.BAL.TOOLS[k].n)bad.push(i+k+s.things[k].length);if(s.order[s.order.length-1]!=='style')bad.push(i)}return bad.join()})()") === '', await st('s.n'));
+    }
+    if (only === '4' || only === '5') { // twelve monsters in a row, six in each part, played with the pointer but without waiting for the clock
+      const r = await st(`(()=>{const B=MM.BAL,T=B.STEP,run=n=>{for(let i=0;i<n;i++)G.step(T)},out=[];localStorage.clear();const F=${only === '5' ? 6 : 0};s.save.n=F;s.save.got=F;s.save.album={};s.n=F-1;s.mode='done';s.t=99;G.next();
+        for(let m=F;m<F+6;m++){run(120);let guard=0,secs=0;while(s.order[s.tool]!=='style'&&guard++<500){const t=s.order[s.tool],L=s.things[t];
+          if(s.wait){run(5);continue}
+          if(L){const q=L[0],x=q.x,y=q.y-q.lift;G.move(x,y);G.down(x,y);if(t==='pull'||t==='slime'){const d=G.need(q)*1.1*(x<0?-1:1);for(let k=1;k<9;k++){G.move(x+d*k/8,y);run(1)}}G.up();run(4)}
+          else{const h=(s.ptr.down=false,s.idle=9,G.hint());if(!h)continue;G.move(h.x-60,h.y);G.down(h.x-60,h.y);for(let k=0;k<24;k++){G.move(h.x+(k%2?-70:70),h.y+(k%5)*10-20);run(3)}G.up()}}
+          if(s.order[s.tool]!=='style'){out.push(m+" stuck at "+s.order[s.tool]+" "+JSON.stringify(G.hint())+" "+s.areas.map(a=>a.done?"-":a.left.toFixed(1)));break}
+          run(60);for(const k of ['color','horns','outfit'])G.choose(k,s.wish[k]);G.finish();run(300);if(s.stars!==3)out.push(m+' stars '+s.stars);G.next()}
+        return [out.join(),s.n,s.save.got,Object.keys(s.save.album).length]})()`); check('six monsters in a row can be finished by hand', r[0] === '' && r[1] === (only === '5' ? 12 : 6) && r[2] === r[1] && r[3] === 6, r.join(' '));
     }
   } catch (e) { check('ran to the end', false, String(e).slice(0, 300)); }
   check('no ad buttons without Y8', await st("!['super','peek','retry'].some(k=>G.offer(k))&&!MM.Y8.canAd()")); check('nothing but the Y8 script is asked for outside', !outside.length, outside.join()); check('no page errors', !errs.length, errs.slice(0, 5).join(' | ')); await br.close(); srv.close(); console.log(fails + ' failed'); process.exit(fails ? 1 : 0);

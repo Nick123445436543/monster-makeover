@@ -2,13 +2,16 @@
 
 General rules: the zStudio template, /mnt/project-files/CLAUDE.md. Phase 1: core loop prototype. Gate: Nico says the scrubbing feels good.
 
-- Loop: monster walks in, scrub (sponge makes foam), rinse, trim, then pick colour, horns, outfit to match the picture. 1 star per match, at least 1. No fail, no text.
-- `balance.js` numbers and wishes. `monster.js` draws monsters (`WHO` = the three bodies). `game.js` rules. `render.js` screen, icons, input, loop. `audio.js` synth.
-- Dirt is a grid (`s.cell`) for the rules plus a canvas for the looks; both are erased with the same stamps.
+- Loop: monster walks in, the jobs on its list (`PLAN` in `balance.js`: catch bugs, pull junk, stretch slime, crack crust, sponge, shower, clipper), then pick colour, horns, outfit to match the picture. 1 star per match, at least 1. No fail, no text.
+- `balance.js` numbers, wishes, job lists. `monster.js` draws monsters (`WHO` = the twelve, `SHAPES` = five bodies). `stuff.js` draws junk, slime, crust, bugs. `game.js` rules. `render.js` screen, icons, rooms, input, loop. `audio.js` sound.
+- Two kinds of jobs. Rubbed ones use a grid (`s.cell`) for the rules plus a canvas for the looks, both erased with the same stamps, never with straight-edged fills. Stuck ones are lists in `s.things[job]`; `gone(q)` takes one off. Always ask `s.order` or `G.pending(job)`, never a fixed tool number.
+- The hint hand must point at something still dirty: `tests/smoke_test.js` parts 4 and 5 play twelve monsters by following it.
+- Sounds are recorded (made with ElevenLabs on Nico's paid plan; may ship in the game, not as separate downloads): `node tools/sounds.js <folder>` packs them into `assets/sounds.js`. Takes are in the project files, `monster-makeover/sounds/`. Volumes in `SOUND`. Bells, clicks and the duck squeak are made in `audio.js`.
+- Free dress-up (`dress`, `undress`): the monster being cleaned is put aside and comes back untouched. No stars, no ads there.
 - The wanted picture turns over (`HIDE`, `PEEKS` in `balance.js`); one free peek. A miss costs a star, nothing else. Keep it gentle: no timers, no streaks, no energy.
 - Album: 12 monsters (`WHO`), one new choice after each (`UNLOCK`). Saved in `monstermakeover_save_v1`: n, got, album. Only add to the end of `WHO`, `UNLOCK` and the look lists.
 - Rewarded ads (`offer`, `watch` in `game.js`): super sponge, extra peek, next item early, second try. Each once per monster, none on the first. Never put the next monster, the album or the free peek behind an ad.
 - `sdk.js` is Cold Haul's adapter; ids go in `config.js` (empty until the game exists in the Y8 portal, so no ads show). `fake-ad.js` NEVER ships: `python3 tools/play.py` makes `dist/play.html` with it for the private play link.
 - `node tests/ads.js` checks the ads against a fake Y8.
 - No tracking yet. Desktop first; don't claim mobile.
-- Check: `node tests/smoke_test.js [screenshot folder]`, about 45 s.
+- Check: `node tests/smoke_test.js [screenshot folder]`: five parts at once, about 75 s. One part: add its number.
