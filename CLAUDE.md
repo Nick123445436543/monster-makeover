@@ -12,7 +12,7 @@ General rules: the zStudio template, /mnt/project-files/CLAUDE.md. Phase 1: core
 - The wanted picture turns over (`HIDE`, `PEEKS` in `balance.js`); one free peek. A miss costs a star, nothing else. Keep it gentle: no timers, no streaks, no energy.
 - Album: 12 monsters (`WHO`), one new choice after each (`UNLOCK`). Saved in `monstermakeover_save_v1`: n, got, album. Only add to the end of `WHO`, `UNLOCK` and the look lists.
 - Rewarded ads (`offer`, `watch` in `game.js`): super sponge, next item early, second try. No ad for a peek (Nico finds it annoying). The button shows the thing you get, in full colour (Nico, 29 Dec 2026). Each once per monster, none on the first. Never put the next monster, the album or the free peek behind an ad.
-- `sdk.js` is Cold Haul's adapter; ids go in `config.js` (empty until the game exists in the Y8 portal, so no ads show). `fake-ad.js` NEVER ships: `python3 tools/play.py` makes `dist/play.html` with it for the private play link.
+- `sdk.js` is Cold Haul's adapter; ids are in `config.js` (draft in the Y8 portal: developer.y8.com/games/monster_makeover/edit). `fake-ad.js` NEVER ships: `python3 tools/play.py` makes `dist/play.html` with it for the private play link.
 - `node tests/ads.js` checks the ads against a fake Y8.
 - `stats.js` is all tracking; it watches the game and never changes it. `TRACKING.md` says what each event means: keep it in step, and after launch only add at the end of its lists.
 - Touch: one finger plays (`finger` in `render.js`), buttons are at least `FINGER` big for a finger. `node tests/touch.js [folder]` plays every job by touch, upright and sideways, and checks the tracking (about 70 s). Nico says it works on his phone (29 Dec 2026).
