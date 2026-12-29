@@ -15,21 +15,22 @@ MM.BAL = {
     pull: { n: 7, r: 46, snap: 85, loose: 0.34, grab: 40 },
     slime: { n: 5, r: 58, snap: 235, loose: 0.3, grab: 34 },
     bugs: { n: 6, r: 29, grab: 30, rest: [0.7, 2], far: 170, air: 0.38, high: 70 }, // they hop: seconds between hops, how far, how long in the air, how high
+    teeth: { n: 10, r: 62, power: 0.085, gap: 13, grab: 0 }, // the close-up: ten teeth, brushed one stamp at a time
     crack: { n: 8, r: 60, hits: 3, grab: 26, shock: 150 } // hits: taps to break a plate; a breaking plate cracks the ones within this distance
   },
   // the jobs of each customer; after the last one it goes round again from AGAIN. No clipper: no long hair
   PLAN: [
     ['sponge', 'shower', 'clipper', 'style'],
-    ['slime', 'sponge', 'shower', 'clipper', 'style'],
+    ['slime', 'sponge', 'shower', 'teeth', 'style'],
     ['crack', 'sponge', 'shower', 'clipper', 'style'],
     ['sponge', 'shower', 'pull', 'clipper', 'style'],
     ['bugs', 'crack', 'sponge', 'shower', 'style'],
     ['pull', 'slime', 'sponge', 'shower', 'style'],
     ['sponge', 'shower', 'pull', 'clipper', 'style'],
-    ['slime', 'crack', 'sponge', 'shower', 'style'],
+    ['slime', 'sponge', 'shower', 'teeth', 'style'],
     ['bugs', 'pull', 'sponge', 'shower', 'clipper', 'style'],
     ['slime', 'sponge', 'shower', 'pull', 'style'],
-    ['bugs', 'crack', 'sponge', 'shower', 'clipper', 'style'],
+    ['bugs', 'crack', 'sponge', 'shower', 'teeth', 'style'],
     ['slime', 'crack', 'sponge', 'shower', 'clipper', 'style']
   ],
   AGAIN: 4,
@@ -53,7 +54,9 @@ MM.BAL = {
   DYE: 0.7,            // seconds a new colour takes to run over the monster
   PARTS: 280,          // most particles at once
   JIGGLE: { K: 170, D: 11, PUSH: 0.55, MAX: 26 },
-  MOOD: { bugs: 0.2, pull: 0.2, slime: 0.2, crack: 0.2, sponge: 0.35, shower: 0.25, clipper: 0.2, style: 0.2 }, // how much each step cheers it up, as shares of the customer's own list
+  ZOOM: 0.4,           // seconds the close-up of the mouth takes to open or shut
+  MOUTH: { X: 0, Y: -40, RX: 228, RY: 152, R: 290, CY: -62 }, // the big mouth, and the round window it is seen through
+  MOOD: { teeth: 0.2, bugs: 0.2, pull: 0.2, slime: 0.2, crack: 0.2, sponge: 0.35, shower: 0.25, clipper: 0.2, style: 0.2 }, // how much each step cheers it up, as shares of the customer's own list
   SOUND: {
     VOLUME: 0.7, FULL_SPEED: 900, LOOP_PAD: 0.3, GLIDE: 0.04, SOFTER: 0.2, // FULL_SPEED: pointer speed for the loudest scrubbing
     LOOPS: { sponge: 0.75, shower: 0.42, clipper: 0.3, slime: 0.7, music: 0.16 }, // recorded, always running, volume at full strength

@@ -46,6 +46,7 @@ if (!only) { // run the parts and add up
     for (const [tool, l, name] of [[0, 'mud', 'mud'], [1, 'foam', 'foam']]) { // finish the middle area while everything around it is still dirty
       await st(`(()=>{const g=s.${l}.g;g.fillStyle='#fff';g.fillRect(-340,-440,680,800);s.tool=${tool};s.wait=0;s.areas=s.areas.map(()=>({start:50,left:50,done:false,fade:0}));const c=s.cell['${tool ? 'shower' : 'sponge'}'],W=43;for(let i=0;i<c.length;i++){const x=-340+(i%W+.5)*16,y=-440+(Math.floor(i/W)+.5)*16;c[i]=x>-113&&x<114&&y>=-240&&y<-40?0:1}return 1})()`); await nap(900);
       const jump = await st(`(()=>{const K=G.K,at=y=>{const d=s.${l}.g.getImageData((-80+340)*K,(y+440)*K,160*K,1).data;let a=0;for(let i=3;i<d.length;i+=4)a+=d[i];return a/(d.length/4)/255};return [Math.abs(at(-43)-at(-37)),at(-140)]})()`); check('a finished patch of ' + name + ' has no hard edge', jump[0] < 0.3 && jump[1] < 0.05, jump.map(v => v.toFixed(2)).join()); await shot('edge-' + name); }
+      await st("(localStorage.setItem('monstermakeover_save_v1',JSON.stringify({n:7,got:7,album:{}})),1)"); await pg.reload(); await wash('c');
     } if (only === '3') {
     // the other kinds of dirt, the tickle and the free dress-up
     for (const [n, name] of [[3, 'd'], [8, 'e']]) { await st(`(localStorage.setItem('monstermakeover_save_v1',JSON.stringify({n:${n},got:${n},album:{0:{color:'pink',horns:'ram',outfit:'bow',stars:3}}})),1)`); await pg.reload(); await wash(name); }

@@ -2,7 +2,7 @@
 
 General rules: the zStudio template, /mnt/project-files/CLAUDE.md. Phase 1: core loop prototype. Gate: Nico says the scrubbing feels good.
 
-- Loop: monster walks in, the jobs on its list (`PLAN` in `balance.js`: catch bugs, pull junk, stretch slime, crack crust, sponge, shower, clipper), then pick colour, horns, outfit to match the picture. 1 star per match, at least 1. No fail, no text.
+- Loop: monster walks in, the jobs on its list (`PLAN` in `balance.js`: catch bugs, pull junk, stretch slime, crack crust, sponge, shower, clipper, teeth in a close-up), then pick colour, horns, outfit to match the picture. 1 star per match, at least 1. No fail, no text.
 - `balance.js` numbers, wishes, job lists. `monster.js` draws monsters (`WHO` = the twelve, `SHAPES` = five bodies). `stuff.js` draws junk, slime, crust, bugs. `game.js` rules. `render.js` screen, icons, rooms, input, loop. `audio.js` sound.
 - Two kinds of jobs. Rubbed ones use a grid (`s.cell`) for the rules plus a canvas for the looks, both erased with the same stamps, never with straight-edged fills. Stuck ones are lists in `s.things[job]`; `gone(q)` takes one off. Always ask `s.order` or `G.pending(job)`, never a fixed tool number.
 - The hint hand must point at something still dirty: `tests/smoke_test.js` parts 4 and 5 play twelve monsters by following it.
