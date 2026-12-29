@@ -53,7 +53,7 @@ MM.BAL = {
   NEXT_TOOL: 0.75,     // pause between tools
   IRIS: 0.55,          // seconds the round opening between two monsters takes
   WALK: 1.5,           // seconds to walk in
-  PHOTO: 2.3,          // seconds from the camera flash to the score
+  PHOTO: 1.8,          // seconds from the camera flash to the score
   HINT: { FIRST: 0.5, IDLE: 2.6, STYLE: 5 }, // seconds without progress before the hand shows
   DYE: 0.7,            // seconds a new colour takes to run over the monster
   PARTS: 280,          // most particles at once
@@ -75,6 +75,18 @@ MM.BAL = {
   // optional ads, each at most once per monster: a rainbow super sponge, the next new thing early, a second try at the look
   AD: { FROM: 1,       // the first customer never sees an ad button
     SUPER_R: 1.55, SUPER_POWER: 0.34, NOTE: 1.8 }, // seconds the "no reward" sign stays
+  // little extras (hook guide, 29 Dec 2026). GOLD: monster FIRST (0 = first ever) is golden under the dirt, later ones by CHANCE; both give STARS on top
+  GOLD: { FIRST: 2, CHANCE: 0.18, STARS: 3, FUR: [45, 100, 60], GLINT: 5 }, // GLINT: sparkles a second
+  DUCK: { AT: 3, X: 270, Y: 288, FLY: 0.8, UP: 330, SCALE: 0.95 }, // first monster only: a rubber duck pops out of the mud after AT clean areas, lands beside the monster and squeaks when touched
+  RUSH: { AT: 0.6, EVERY: 0.16 }, // first monster, sponge: once this share of the areas is done, the rest go by themselves, one each EVERY seconds
+  GIFT: 0.75,          // seconds from the first star to the gift
+  CALM: 0.3,           // for people who ask their device for less movement: share of the leaning and shaking left
+  BLIND: 1,            // extra star for three hits from memory, without the peek
+  FREE_SUPER: 1,       // this monster gets the rainbow sponge for free, once
+  EASE: 2,             // after this many monsters in a row with a miss, the picture stays up one job longer
+  DAILY: 5,            // stars in the daily gift when there is nothing left to unlock; else it holds the next new thing. No streak
+  PRIZE: 2.2,          // seconds the opened gift shows
+  EXTRA: 0.45,         // seconds between extra stars on the result screen
   TOAST: 3.2,          // seconds a new medal shows
   // looks to choose from: hue, saturation, lightness
   COLORS: { pink: [335, 82, 68], teal: [174, 62, 46], gold: [43, 95, 57], violet: [265, 62, 63], blue: [212, 86, 58], orange: [18, 92, 58], night: [250, 22, 34] },

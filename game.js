@@ -10,6 +10,9 @@ MM.Game = (function () {
   var KEY = 'monstermakeover_save_v1', ALL = { color: Object.keys(B.COLORS), horns: B.HORNS, outfit: B.OUTFITS }, save = { n: 0, got: 0, album: {} };
   try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && o.album && o.n >= 0 && o.got >= 0) save = o; } catch (e) {}
   if (!(save.stars >= 0)) save.stars = Object.keys(save.album).reduce(function (n, k) { return n + (save.album[k].stars || 0); }, 0); // a save from before the leaderboard: at least what the album shows
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? B.CALM : 1;
+  function today() { var d = new Date(); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); }
+  s.present = save.n > 0 && save.day > 0 && save.day !== today(); s.prize = null; if (!s.present) save.day = today(); // one gift on a new day; it waits, and missing days costs nothing
   s.n = save.n; s.save = save; function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
   function owned(kind) { var o = ALL[kind].slice(0, B.START); B.UNLOCK.slice(0, save.got).forEach(function (u) { if (u[0] === kind) o.push(u[1]); }); return o; }
   function coming() { return B.UNLOCK[save.got] || null; }
@@ -18,12 +21,12 @@ MM.Game = (function () {
   function area(x, y) { return Math.min(B.COLS - 1, Math.max(0, Math.floor((x - X.x) / X.w * B.COLS))) + B.COLS * Math.min(B.ROWS - 1, Math.max(0, Math.floor((y - X.y) / X.h * B.ROWS))); }
   function between(r) { return r[0] + rnd() * (r[1] - r[0]); }
   function cx(i) { return X.x + (i % GW + 0.5) * B.CELL; } function cy(i) { return X.y + (Math.floor(i / GW) + 0.5) * B.CELL; }
-  function fur() { return B.COLORS[s.look.color] || s.M.fur; }
+  function fur() { return B.COLORS[s.look.color] || (s.gold ? B.GOLD.FUR : s.M.fur); }
   function paint() { wipe(s.body); A.body(s.body.g, s.M, fur(), s.look.outfit); }
   function pick(o) { return o[Math.floor(rnd() * o.length)]; }
 
   function customer() {
-    var w = wishFor(s.n); s.wish = w; s.who = who(s.n); s.M = A.WHO[s.who]; s.gift = null; s.saved = false; s.album = false; s.look = { color: null, horns: null, outfit: null }; s.mode = 'walk'; s.t = 0; s.tool = 0; s.idle = 0; s.touched = false; s.stars = 0; s.paid = 0; s.dye = 1; s.shines = []; s.wait = 0; s.steps = 0; s.after = null; s.jump = 0; s.peeks = B.PEEKS; s.peek = 0; s.flip = 0; s.hid = false; s.used = {}; s.known = false; s.adNote = 0; s.order = plan(s.n); s.grab = null; s.swing = 0; s.shake = 0; s.tickle = 0; s.belly = 0; s.lastTickle = -9; s.act = []; s.hop = 0; s.sneezed = false;
+    var w = wishFor(s.n); s.wish = w; s.who = who(s.n); s.M = A.WHO[s.who]; s.gift = null; s.saved = false; s.album = false; s.look = { color: null, horns: null, outfit: null }; s.mode = 'walk'; s.t = 0; s.tool = 0; s.idle = 0; s.touched = false; s.stars = 0; s.paid = 0; s.dye = 1; s.shines = []; s.wait = 0; s.steps = 0; s.after = null; s.jump = 0; s.peeks = B.PEEKS; s.peek = 0; s.flip = 0; s.hid = false; s.used = {}; s.known = false; s.adNote = 0; s.order = plan(s.n); s.grab = null; s.swing = 0; s.shake = 0; s.tickle = 0; s.belly = 0; s.lastTickle = -9; s.act = []; s.hop = 0; s.sneezed = false; s.gold = s.n === B.GOLD.FIRST || s.n > B.GOLD.FIRST && rnd() < B.GOLD.CHANCE; s.extra = []; s.extraShown = 0; s.duck = null; s.rush = 0;
     paint(); dirty(); s.hair = []; if (has('clipper')) hairy(); s.things = {}; ['bugs', 'pull', 'slime', 'crack'].forEach(function (k) { if (has(k)) s.things[k] = stick(k); }); s.zoom = 0; s.mouth = has('teeth') ? jaws() : []; if (has('teeth')) s.things.teeth = s.mouth.slice(); begin(0); s.before = MM.Render.photo(); s.wishPic = MM.Render.wish(w, s.M); s.cards = MM.Render.cards(s.M); au.play('grumble');
   }
   function plan(n) { var P = B.PLAN; return P[n < P.length ? n : B.AGAIN + (n - P.length) % (P.length - B.AGAIN)]; }
@@ -59,6 +62,7 @@ MM.Game = (function () {
     for (i = 0; i < H.FRINGE; i++) add(x0 + (x1 - x0) * i / (H.FRINGE - 1), top - 34 + rnd() * 10, Math.PI / 2 + (i / (H.FRINGE - 1) - 0.5) * 0.5, between(H.LEN) * 0.95, true);
   }
   function begin(i) { // take up the next tool
+    if (s.order[i] === 'sponge' && s.n === B.FREE_SUPER) { s.used.super = true; if (s.mode === 'work') au.play('bling'); }
     s.tool = i; s.idle = 0; s.touched = false; s.areas = []; for (var k = 0; k < B.COLS * B.ROWS; k++) s.areas.push({ start: 0, left: 0, done: false, fade: 0 }); s.doneAreas = 0; s.grab = null; var t = s.order[i]; if (t === 'style' || s.things[t]) { s.total = s.things[t] ? s.things[t].length : 0; return; }
     count(); s.areas.forEach(function (a) { a.start = a.left; if (a.start < (t === 'clipper' ? 1 : 2)) { a.done = true; a.fade = B.FADE; } });
   }
@@ -148,9 +152,11 @@ MM.Game = (function () {
     if (end) c.forEach(function (v, q) { if (area(cx(q), cy(q)) === n) c[q] = 0; });
   }
   function finishAreas(dt) {
-    var t = s.order[s.tool], T = B.TOOLS[t], all = true; if (!T || s.things[t]) return; count();
+    var t = s.order[s.tool], T = B.TOOLS[t], all = true, first = s.n === 0 && t === 'sponge'; if (!T || s.things[t]) return; count();
+    if (first && !s.duck && s.doneAreas >= B.DUCK.AT) { s.duck = { t: 0, x: s.ptr.x, y: s.ptr.y, wob: 0 }; au.play('junk', 'duck'); au.play('pop'); react('pull'); }
+    if (first) s.rush += dt; var real = s.areas.filter(function (a) { return a.start >= 2; }), help = first && s.doneAreas >= real.length * B.RUSH.AT && s.rush > B.RUSH.EVERY; if (help) s.rush = 0;
     s.areas.forEach(function (a, n) {
-      if (!a.done && a.left <= a.start * T.done) {
+      if (!a.done && (help || a.left <= a.start * T.done)) { help = false;
         a.done = true; a.fade = 0; var x = X.x + (n % B.COLS + 0.5) * X.w / B.COLS, y = X.y + (Math.floor(n / B.COLS) + 0.5) * X.h / B.ROWS; au.play('area', s.doneAreas++); if (s.doneAreas === 3) au.play('giggle'); s.shines.push({ x: x, y: y, t: 0 }); for (var i = 0; i < 9; i++) part({ k: 'star', x: x + (rnd() - 0.5) * 170, y: y + (rnd() - 0.5) * 150, vx: (rnd() - 0.5) * 60, vy: -30 - rnd() * 60, g: 0, life: 0.5 + rnd() * 0.5, s: 9 + rnd() * 17 });
         if (t === 'sponge') s.cell.sponge.forEach(function (v, q) { if (v > 0.03 && area(cx(q), cy(q)) === n) { s.cell.shower[q] = B.FOAM.MAX; bubble(cx(q), cy(q)); } });
         if (t === 'clipper') s.hair = s.hair.filter(function (h) { if (h.area !== n) return true; part({ k: 'hair', x: h.x, y: h.y, h: h, vx: (rnd() - 0.5) * 120, vy: -60, g: 760, life: 1.2, vr: (rnd() - 0.5) * 8 }); return false; });
@@ -163,7 +169,7 @@ MM.Game = (function () {
     if (all && !s.wait) { au.play('tool'); s.squashV += 2.2; s.wait = B.NEXT_TOOL; if (t === 'shower') { s.shake = B.SHAKE.TIME; s.wait += B.SHAKE.TIME * 0.7; au.play('shake'); } }
   }
   function hidden() { // is the wanted picture turned over?
-    var h = B.HIDE[Math.min(s.n, B.HIDE.length - 1)]; return !!h && !s.known && s.mode === 'work' && s.t >= B.LOOK && s.tool >= s.order.length - h && s.peek <= 0;
+    var h = B.HIDE[Math.min(s.n, B.HIDE.length - 1)]; if (h && save.miss >= B.EASE) h--; return !!h && !s.known && s.mode === 'work' && s.t >= B.LOOK && s.tool >= s.order.length - h && s.peek <= 0;
   }
   function canPeek() { return hidden() && s.peeks > 0; }
   function peek() { if (canPeek()) { s.peeks--; s.peek = B.PEEK; s.idle = 0; } }
@@ -199,13 +205,18 @@ MM.Game = (function () {
   var aside = null, spare = null;
   function dress(i) {
     var l = save.album[i]; if (!l || s.free) return; aside = Object.assign({}, s); spare = spare || [layer(), layer()];
-    s.body = spare[0]; s.old = spare[1]; s.free = true; s.iris = 0; s.album = false; s.who = i; s.M = A.WHO[i]; s.look = { color: l.color, horns: l.horns, outfit: l.outfit }; s.order = ['style']; s.tool = 0; s.things = {}; s.areas = []; s.hair = []; s.parts = []; s.shines = []; s.mode = 'work'; s.t = 0; s.idle = 0; s.wait = 0; s.shake = 0; s.dye = 1; s.jump = 0; s.peeks = 0; s.peek = 0; s.flip = 0; s.hid = false; s.gift = null; s.grab = null; s.zoom = 0; s.tickle = 0; s.act = []; s.hop = 0; s.cards = MM.Render.cards(s.M); paint(); au.play('giggle');
+    s.body = spare[0]; s.old = spare[1]; s.free = true; s.gold = false; s.iris = 0; s.album = false; s.who = i; s.M = A.WHO[i]; s.look = { color: l.color, horns: l.horns, outfit: l.outfit }; s.order = ['style']; s.tool = 0; s.things = {}; s.areas = []; s.hair = []; s.parts = []; s.shines = []; s.mode = 'work'; s.t = 0; s.idle = 0; s.wait = 0; s.shake = 0; s.dye = 1; s.jump = 0; s.peeks = 0; s.peek = 0; s.flip = 0; s.hid = false; s.gift = null; s.grab = null; s.zoom = 0; s.tickle = 0; s.act = []; s.hop = 0; s.cards = MM.Render.cards(s.M); paint(); au.play('giggle');
   }
   function undress() { var l = s.look, a = save.album[s.who], clock = s.clock, ptr = s.ptr; a.color = l.color; a.horns = l.horns; a.outfit = l.outfit; store(); Object.assign(s, aside); s.free = false; s.clock = clock; s.ptr = ptr; aside = null; s.album = true; au.play('photo'); au.play('happy'); }
   function finish() { if (!ready()) return; if (s.free) { undress(); return; } s.dye = 1; s.hits = ['color', 'horns', 'outfit'].map(function (k) { return s.look[k] === s.wish[k]; }); s.stars = Math.max(1, s.hits.filter(Boolean).length); s.blind = hidden() && s.peeks === B.PEEKS; s.mode = 'done'; s.t = 0; s.starsShown = 0; s.after = MM.Render.photo(); au.play('photo'); au.play('happy'); s.served++;
+    if (!s.saved) { if (s.blind && s.stars === 3) s.extra.push(['eye', B.BLIND]); if (s.gold) s.extra.push(['gold', B.GOLD.STARS]); s.extra.forEach(function (e) { save.stars += e[1]; }); save.miss = s.stars < 3 ? (save.miss || 0) + 1 : 0; }
     save.stars += Math.max(0, s.stars - s.paid); s.paid = Math.max(s.paid, s.stars); // every star ever earned; a second try only adds the extra ones
-    var l = s.look, old = save.album[s.who]; save.album[s.who] = { color: l.color, horns: l.horns, outfit: l.outfit, stars: Math.max(s.stars, old ? old.stars : 0) };
+    var l = s.look, old = save.album[s.who]; save.album[s.who] = { color: l.color, horns: l.horns, outfit: l.outfit, stars: Math.max(s.stars, old ? old.stars : 0), gold: s.gold || !!(old && old.gold) };
     if (!s.saved) { s.saved = true; save.n = s.n + 1; s.gift = coming(); if (s.gift) save.got++; } store(); for (var i = 0; i < 70; i++) part({ k: 'confetti', x: (rnd() - 0.5) * 700, y: -420 - rnd() * 300, vx: (rnd() - 0.5) * 90, vy: 120 + rnd() * 120, g: 120, life: 3.2, s: 10 + rnd() * 9, c: pick(['#ff5f7e', '#ffd34f', '#4fc3ff', '#7ddf64', '#b47bff']), r: rnd() * 6, vr: (rnd() - 0.5) * 9 }); }
+  function squeak() { if (s.duck && s.duck.t >= B.DUCK.FLY) { s.duck.wob = 1; au.play('junk', 'duck'); } }
+  function open() { // the daily gift: the next new thing, or stars when everything is unlocked
+    if (!s.present) return; s.present = false; save.day = today(); var c = coming(); if (c) save.got++; else save.stars += B.DAILY; s.prize = { what: c, t: 0 }; store(); au.play('tool'); au.play('happy');
+  }
   function next() { if (s.mode === 'done' && s.t > B.PHOTO) { s.n++; customer(); s.iris = 0; } }
 
   function move(x, y) { // pointer in monster units
@@ -219,22 +230,24 @@ MM.Game = (function () {
   function down(x, y) { au.init(); move(x, y); s.ptr.down = true; var T = B.TOOLS[s.order[s.tool]]; if (s.mode !== 'work' || s.wait) return; if (!T) { poke(x, y); return; } if (T.gap) { use(x, y); return; } if (s.order[s.tool] === 'bugs') { swat(x, y); return; } if (s.order[s.tool] === 'crack') { tap(x, y); return; } s.grab = nearest(x, y); if (s.grab) { s.gx = x - s.grab.dx; s.gy = y - s.grab.dy; s.touched = true; } }
   function up() { s.ptr.down = false; if (s.grab) { s.grab.loose = Math.min(0.85, s.grab.loose + B.TOOLS[s.order[s.tool]].loose); s.grab.wob = 1; s.grab = null; } }
   function step(dt) {
-    var J = B.JIGGLE, p = s.ptr, t = s.order[s.tool]; s.clock += dt; s.iris = Math.min(1, s.iris + dt / B.IRIS); s.adNote = Math.max(0, s.adNote - dt); s.t += dt; s.idle += dt;
-    s.leanV += (-s.lean * J.K - s.leanV * J.D) * dt; s.lean = Math.max(-J.MAX, Math.min(J.MAX, s.lean + s.leanV * dt)); s.squashV += (-s.squash * J.K - s.squashV * J.D * 0.8) * dt; s.squash += s.squashV * dt;
+    var J = B.JIGGLE, p = s.ptr, t = s.order[s.tool]; s.clock += dt; s.iris = Math.min(1, s.iris + dt / B.IRIS); s.adNote = Math.max(0, s.adNote - dt); if (s.duck) { s.duck.t += dt; s.duck.wob = Math.max(0, s.duck.wob - dt * 2.5); } if (s.prize && (s.prize.t += dt) > B.PRIZE) s.prize = null; s.t += dt; s.idle += dt;
+    s.leanV += (-s.lean * J.K - s.leanV * J.D) * dt; s.lean = Math.max(-J.MAX * calm, Math.min(J.MAX * calm, s.lean + s.leanV * dt)); s.squashV += (-s.squash * J.K - s.squashV * J.D * 0.8) * dt; s.squash += s.squashV * dt;
     s.peek = Math.max(0, s.peek - dt); var hid = hidden(); if (hid !== s.hid) { s.hid = hid; au.play('flip'); } s.flip = Math.max(0, Math.min(1, s.flip + (hid ? dt : -dt) / B.FLIP));
     if (s.dye < 1) s.dye = Math.min(1, s.dye + dt / B.DYE);
     var v = Math.min(1, (p.speed || 0) / dt / B.SOUND.FULL_SPEED); p.speed = 0; s.work = (s.work || 0) + (v - (s.work || 0)) * 0.25; var on = p.down && s.mode === 'work' && !s.wait, q = s.grab; au.work(t === 'teeth' ? 'sponge' : t, t === 'slime' ? q ? 0.25 + 0.75 * Math.min(1, Math.hypot(q.dx, q.dy) / need(q)) : 0 : on ? (t === 'sponge' || t === 'teeth' ? s.work : 0.6 + s.work * 0.4) : 0);
     if (q) s.leanV += Math.max(-B.TUG.MAX, Math.min(B.TUG.MAX, q.dx)) * B.TUG.LEAN * dt * (t === 'pull' ? 14 : 9);
     if (s.things[t]) s.things[t].forEach(function (o) { o.wob = Math.max(0, o.wob - dt * 2.4); if (o !== s.grab) { var f = Math.exp(-B.TUG.BACK * dt); o.dx *= f; o.dy *= f; } }); s.zoom = Math.max(0, Math.min(1, s.zoom + (t === 'teeth' && s.mode === 'work' ? dt : -dt) / B.ZOOM)); s.swing = Math.max(0, s.swing - dt * 7); s.tickle = Math.max(0, s.tickle - dt); feel(dt);
     if (s.things.bugs && s.mode === 'work') crawl(dt);
-    if (s.shake > 0) { s.shake = Math.max(0, s.shake - dt); s.lean = Math.sin(s.clock * B.SHAKE.SPEED) * B.SHAKE.LEAN * Math.min(1, s.shake * 3); s.leanV = 0; for (var e = 0; e < B.SHAKE.DROPS; e++) { var sy = s.M.line[0][1] + rnd() * 500, sd = rnd() < 0.5 ? -1 : 1; part({ k: 'fling', x: sd * A.half(s.M, sy), y: sy, vx: sd * (250 + rnd() * 420), vy: -220 + rnd() * 260, g: 900, life: 0.55, s: 4 + rnd() * 6 }); } }
+    if (s.shake > 0) { s.shake = Math.max(0, s.shake - dt); s.lean = Math.sin(s.clock * B.SHAKE.SPEED) * B.SHAKE.LEAN * calm * Math.min(1, s.shake * 3); s.leanV = 0; for (var e = 0; e < B.SHAKE.DROPS; e++) { var sy = s.M.line[0][1] + rnd() * 500, sd = rnd() < 0.5 ? -1 : 1; part({ k: 'fling', x: sd * A.half(s.M, sy), y: sy, vx: sd * (250 + rnd() * 420), vy: -220 + rnd() * 260, g: 900, life: 0.55, s: 4 + rnd() * 6 }); } }
     if (on && t === 'shower') { use(p.x, p.y, B.TOOLS.shower.still); for (var k = 0; k < 2; k++) part({ k: 'drop', x: p.x + (rnd() - 0.5) * 84, y: p.y - 40, vx: (rnd() - 0.5) * 50, vy: 520 + rnd() * 160, g: 500, life: 0.32, s: 3 + rnd() * 3 }); }
     if (s.mode === 'walk') { var st = Math.floor(s.t / B.WALK * 4); if (st > s.steps) { s.steps = st; au.play('step'); s.squashV -= 0.9; } if (s.t >= B.WALK) { s.mode = 'work'; s.t = 0; s.idle = 0; au.play('grumble'); } }
     if (s.mode === 'work') { finishAreas(dt); if (s.wait) { s.wait -= dt; if (s.wait <= 0) { s.wait = 0; if (s.order[s.tool] === 'sponge') wipe(s.mud); else if (s.order[s.tool] === 'shower') wipe(s.foam); begin(s.tool + 1); } } }
+    if (s.mode === 'done' && s.starsShown >= 3 && s.extraShown < s.extra.length && s.t > B.PHOTO + 1.1 + s.extraShown * B.EXTRA) { s.extraShown++; au.play('bling'); }
     if (s.mode === 'done') { var show = Math.min(3, Math.floor((s.t - B.PHOTO) / 0.35) + 1); while (s.starsShown < show) { au.play(s.starsShown < s.stars ? 'star' : 'miss', s.starsShown); s.starsShown++; } var db = s.t / B.PHOTO * 5; s.jump = s.t < B.PHOTO ? Math.abs(Math.sin(db * Math.PI)) * 74 : 0; s.sway = s.t < B.PHOTO ? Math.sin(db * Math.PI) * 0.13 : 0; if (s.t < B.PHOTO && Math.floor(db) !== s.beat) { s.beat = Math.floor(db); s.squashV += 2; if (s.beat) au.play('step'); } }
     if (s.mode === 'work' && !s.shake && !pending('shower') && t !== 'teeth' && rnd() < B.TWINKLE * dt) { var ty = s.M.line[0][1] + 20 + rnd() * 480; part({ k: 'star', x: (rnd() * 2 - 1) * A.half(s.M, Math.min(275, ty)), y: ty, vx: 0, vy: -12, g: 0, life: 0.8, s: 10 + rnd() * 12 }); }
+    if (s.gold && s.mode !== 'done' && rnd() < B.GOLD.GLINT * dt) part({ k: 'star', x: (rnd() * 2 - 1) * 260, y: s.M.line[0][1] + rnd() * 520, vx: 0, vy: -20, g: 0, life: 0.7, s: 9 + rnd() * 10 });
     if (s.mode === 'done' && s.t < B.PHOTO && rnd() < 7 * dt) part({ k: 'note', x: (rnd() < 0.5 ? -1 : 1) * (190 + rnd() * 90), y: -60 - rnd() * 160, vx: (rnd() - 0.5) * 60, vy: -110, g: 0, life: 1.3, s: 20 + rnd() * 10, r: (rnd() - 0.5) * 0.5, c: pick(['#ff5f7e', '#5478ea', '#ffb52e', '#58c47a']) });
     s.parts = s.parts.filter(function (q) { q.t += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; return q.t < q.life; }); s.shines = s.shines.filter(function (q) { q.t += dt; return q.t < 0.7; });
   }
-  return { s: s, start: customer, step: step, move: move, down: down, up: up, choose: choose, ready: ready, hidden: hidden, canPeek: canPeek, peek: peek, offer: offer, watch: watch, finish: finish, next: next, owned: owned, coming: coming, who: who, pending: pending, need: need, dress: dress, album: function (on) { s.album = on; s.idle = 0; s.ptr.down = false; }, progress: progress, mood: mood, face: face, hint: hint, fur: fur, K: K };
+  return { s: s, start: customer, step: step, move: move, down: down, up: up, choose: choose, ready: ready, hidden: hidden, canPeek: canPeek, peek: peek, offer: offer, watch: watch, finish: finish, next: next, open: open, squeak: squeak, owned: owned, coming: coming, who: who, pending: pending, need: need, dress: dress, album: function (on) { s.album = on; s.idle = 0; s.ptr.down = false; }, progress: progress, mood: mood, face: face, hint: hint, fur: fur, K: K };
 })();

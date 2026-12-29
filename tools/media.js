@@ -40,7 +40,7 @@ function player() { // inside the page
 // where: customer, and the moment, checked after every frame
 const SHOTS = {
   '1-gasp': [0, 'act==="gasp"&&job==="sponge"&&p>.45'], '2-slime': [7, 'job==="slime"&&s.grab&&Math.hypot(s.grab.dx,s.grab.dy)>G.need(s.grab)*.86&&s.things.slime.length===3'], '3-crust': [4, 'job==="crack"&&act==="gasp"&&p>.35&&s.things.crack.length===4'],
-  '4-teeth': [1, 'job==="teeth"&&s.things.teeth.length===4'], '5-dress': [10, 'job==="style"&&G.ready()&&s.dye===1&&s.idle>.4'], '6-photos': [0, 's.mode==="done"&&s.starsShown===3&&s.t>4.5']
+  '4-teeth': [1, 'job==="teeth"&&s.things.teeth.length===4'], '5-dress': [10, 'job==="style"&&G.ready()&&s.dye===1&&s.idle>.4'], '6-photos': [2, 's.mode==="done"&&s.extraShown===1&&s.t>4.5']
 };
 // promo images: the monster fills the picture, words beside or above it. at: middle, floor and size of the monster, in parts of the picture
 const PROMO = {

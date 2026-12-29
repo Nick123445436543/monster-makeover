@@ -18,6 +18,11 @@ Ads: 1 super sponge, 2 next item early, 3 second try.
 | `achievement` | 1 Squeaky Clean, 2 Tickle Time, 3 Shiny Smile, 4 Sharp Eye, 5 Monster Stylist, 6 Bug Catcher, 7 Full Album, 8 All Gold | How many earn each one, once per player and browser |
 | `total_stars` | all stars earned so far | Sent after each monster; the leaderboard score |
 | `board_open` | stars at that moment | Whether anyone looks at the leaderboard |
+| `first_input` | seconds from start to the first click or touch, once per visit | Whether the start screen loses people |
+| `first_win` | seconds of play to the first cleaned area, once per visit | Whether the first reward comes fast enough |
+| `alive_60`, `alive_180` | 1, once per visit | Still playing after 1 and 3 minutes. Divide by `session_start`. Safer than `session_end`, which gets lost when the page closes |
+| `extra` | 1 matched from memory without the peek, 2 golden monster | How often the extra stars are earned |
+| `daily_gift` | things unlocked so far | Whether returning players open the gift |
 | `ad_offer` | ad | How often each ad button was shown, at most once per monster |
 | `ad_click` | ad | Which ads they pick. Divide by `ad_offer` |
 | `ad_paid` | ad | Watched to the end and paid out |
