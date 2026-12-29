@@ -55,7 +55,7 @@ MM.Y8 = (function () {
       try { Promise.resolve(j[2]()).then(function () { j[3](); save(); done('ok'); }, function (e) { if (/\b505\b/.test(why(e))) { j[3](); save(); } done(why(e)); }); } catch (e) { done(why(e)); } // 505: the player already has it
     });
   }
-  function score(points) { points = Math.floor(points); if (!(points > mem.best)) return false; mem.best = points; save(); track('best_distance', points); sync(); return true; } // Y8 refuses 0
+  function score(points) { points = Math.floor(points); if (!(points > mem.best)) return false; mem.best = points; save(); track('total_stars', points); sync(); return true; } // Y8 refuses 0
   function award(id) { if (!C.ACH[id] || mem.got[id]) return false; mem.got[id] = 1; save(); track('achievement', C.ACH[id].n); sync(); return true; } // true: first time, show it
 
   // ---- ads ---- type 'reward': the player asked for it. type 'next': only from a click on a button such as Next or Retry
@@ -77,7 +77,7 @@ MM.Y8 = (function () {
   }
 
   return {
-    log: log, track: track, end: end, score: score, award: award, ad: ad,
+    log: log, track: track, end: end, score: score, award: award, has: function (id) { return !!mem.got[id]; }, ad: ad,
     setHooks: function (pause, resume) { hooks.pause = pause; hooks.resume = resume; },
     canAd: function () { return !!(sdk && C.GAME_ID && !adBusy); },
     canSignIn: function () { return !!(sdk && !user); },

@@ -16,5 +16,7 @@ General rules: the zStudio template, /mnt/project-files/CLAUDE.md. Phase 1: core
 - `python3 ship.py` builds the zip for Y8 and fails if it finds the pretend ads or an outside link.
 - `node tests/ads.js` checks the ads against a fake Y8.
 - `stats.js` is all tracking; it watches the game and never changes it. `TRACKING.md` says what each event means: keep it in step, and after launch only add at the end of its lists.
+- Achievements and leaderboard (Nico, 29 Dec 2026): titles, keys and table name in `config.js` match the Y8 draft exactly; `earn` in `stats.js` watches for them; pictures are drawn by `medals.js` (`node tools/icons.js <folder>` makes the portal icons). The score is every star ever earned, repeats included (`save.stars`); a second try only adds the missing ones. They show beside the album. Check: `node tests/medals.js [folder]`.
+- Store media: `node tools/media.js <folder> stills | promo | video | sound | join`. Run it again after a visible change. Never part of the zip.
 - Touch: one finger plays (`finger` in `render.js`), buttons are at least `FINGER` big for a finger. `node tests/touch.js [folder]` plays every job by touch, upright and sideways, and checks the tracking (about 70 s). Nico says it works on his phone (29 Dec 2026).
 - Check: `node tests/smoke_test.js [screenshot folder]`: five parts at once, about 75 s. One part: add its number.

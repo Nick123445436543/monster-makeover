@@ -75,6 +75,7 @@ MM.BAL = {
   // optional ads, each at most once per monster: a rainbow super sponge, the next new thing early, a second try at the look
   AD: { FROM: 1,       // the first customer never sees an ad button
     SUPER_R: 1.55, SUPER_POWER: 0.34, NOTE: 1.8 }, // seconds the "no reward" sign stays
+  TOAST: 3.2,          // seconds a new medal shows
   // looks to choose from: hue, saturation, lightness
   COLORS: { pink: [335, 82, 68], teal: [174, 62, 46], gold: [43, 95, 57], violet: [265, 62, 63], blue: [212, 86, 58], orange: [18, 92, 58], night: [250, 22, 34] },
   HORNS: ['devil', 'ram', 'unicorn', 'antler', 'bopper', 'bunny', 'crown'],

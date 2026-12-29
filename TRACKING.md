@@ -15,6 +15,9 @@ Ads: 1 super sponge, 2 next item early, 3 second try.
 | `peek` | which monster | Whether the free peek gets used |
 | `album_open` | monsters finished | Whether players look at the album |
 | `dress_up` | 1 to 12, which album monster | Whether the free dress-up is used |
+| `achievement` | 1 Squeaky Clean, 2 Tickle Time, 3 Shiny Smile, 4 Sharp Eye, 5 Monster Stylist, 6 Bug Catcher, 7 Full Album, 8 All Gold | How many earn each one, once per player and browser |
+| `total_stars` | all stars earned so far | Sent after each monster; the leaderboard score |
+| `board_open` | stars at that moment | Whether anyone looks at the leaderboard |
 | `ad_offer` | ad | How often each ad button was shown, at most once per monster |
 | `ad_click` | ad | Which ads they pick. Divide by `ad_offer` |
 | `ad_paid` | ad | Watched to the end and paid out |
