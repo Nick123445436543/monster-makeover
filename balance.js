@@ -33,11 +33,15 @@ MM.BAL = {
     ['bugs', 'crack', 'sponge', 'shower', 'teeth', 'style'],
     ['slime', 'crack', 'sponge', 'shower', 'clipper', 'style']
   ],
+  FINGER: 48, // a button is at least this big for a finger, in screen pixels, however small it is drawn
   AGAIN: 4,
   JUNK: ['leaf', 'fish', 'sock', 'can', 'core', 'duck'],
   BUGS: ['#8a6cf0', '#ff7a4f', '#2fb8c6', '#f05f95', '#ffc02e', '#5fc25a'],
   TUG: { LEAN: 1.5, MAX: 170, BACK: 14, KICK: 0.35 }, // how much the monster leans along, how fast a let-go thing springs back, and the recoil
   SHAKE: { TIME: 1.15, SPEED: 42, LEAN: 15, DROPS: 5 }, // the wet monster shakes itself dry
+  // faces it pulls, [face, seconds] one after the other: at the first touch of a job, and when something comes off or a job is done
+  REACT: { sponge: [['gasp', 0.6], ['laugh', 1.1]], shower: [['chill', 1.3]], clipper: [['gasp', 0.35]], sneeze: [['breathe', 0.75], ['achoo', 0.6]], slime: [['dizzy', 0.9]], crack: [['gasp', 0.45], ['laugh', 0.5]], pull: [['ouch', 0.75]], bugs: [['lick', 0.8]], teeth: [['bling', 1]] },
+  GASP: { HOP: 62, WIDE: 1.24 }, CHILL: { SPEED: 75, LEAN: 3.2 }, SNEEZE: { AT: 0.45, KICK: 420, TUFTS: 16 }, ITCH: { SPEED: 26, LEAN: 2.6 }, // jump and eye size of a scare, shivering, how far into the haircut the sneeze comes and how hard it is, itching while bugs sit on it
   TICKLE: { FAR: 1500, GAP: 4, TIME: 0.8 }, // belly rubbing that makes it giggle, shortest time between giggles, and how long one lasts
   MUD: { BLOBS: 46, R: [38, 92], EMPTY: 0.12, DRIP: 0.45, DRIP_W: [8, 14], DRIP_L: [26, 78] }, // DRIP: how many of the bigger blobs run down
   FLIES: 4,            // round a filthy monster; they leave as it gets clean
@@ -68,7 +72,7 @@ MM.BAL = {
   LOOK: 2.5,           // but never before this many seconds of work
   PEEKS: 1, PEEK: 1.6, // peeks per customer, and how long one lasts
   FLIP: 0.3,           // seconds to turn the picture
-  // optional ads, each at most once per monster: a rainbow super sponge, one more peek, a second try at the look
+  // optional ads, each at most once per monster: a rainbow super sponge, the next new thing early, a second try at the look
   AD: { FROM: 1,       // the first customer never sees an ad button
     SUPER_R: 1.55, SUPER_POWER: 0.34, NOTE: 1.8 }, // seconds the "no reward" sign stays
   // looks to choose from: hue, saturation, lightness

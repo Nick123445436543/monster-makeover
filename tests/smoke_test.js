@@ -56,15 +56,15 @@ if (!only) { // run the parts and add up
     check('every monster gets a full set of things to remove', await st("(()=>{const bad=[];for(let i=0;i<36;i++){s.n=i;s.mode='done';s.t=99;s.n=i-1;G.next();for(const k in s.things)if(s.things[k].length!==MM.BAL.TOOLS[k].n)bad.push(i+k+s.things[k].length);if(s.order[s.order.length-1]!=='style')bad.push(i)}return bad.join()})()") === '', await st('s.n'));
     }
     if (only === '4' || only === '5') { // twelve monsters in a row, six in each part, played with the pointer but without waiting for the clock
-      const r = await st(`(()=>{const B=MM.BAL,T=B.STEP,run=n=>{for(let i=0;i<n;i++)G.step(T)},out=[];localStorage.clear();const F=${only === '5' ? 6 : 0};s.save.n=F;s.save.got=F;s.save.album={};s.n=F-1;s.mode='done';s.t=99;G.next();
+      const r = await st(`(()=>{const B=MM.BAL,T=B.STEP,faces=window.faces={},run=n=>{for(let i=0;i<n;i++){G.step(T);if(s.act[0]&&s.mode==='work'&&s.order[s.tool]!=='style'){const k=s.order[s.tool];(faces[k]=faces[k]||{})[s.act[0].k]=1}}},out=[];localStorage.clear();const F=${only === '5' ? 6 : 0};s.save.n=F;s.save.got=F;s.save.album={};s.n=F-1;s.mode='done';s.t=99;G.next();
         for(let m=F;m<F+6;m++){run(120);let guard=0,secs=0;while(s.order[s.tool]!=='style'&&guard++<500){const t=s.order[s.tool],L=s.things[t];
           if(s.wait){run(5);continue}
           if(L){const q=L[0],x=q.x,y=q.y-q.lift;G.move(x,y);G.down(x,y);if(t==='pull'||t==='slime'){const d=G.need(q)*1.1*(x<0?-1:1);for(let k=1;k<9;k++){G.move(x+d*k/8,y);run(1)}}G.up();run(4)}
           else{const h=(s.ptr.down=false,s.idle=9,G.hint());if(!h)continue;G.move(h.x-60,h.y);G.down(h.x-60,h.y);for(let k=0;k<24;k++){G.move(h.x+(k%2?-70:70),h.y+(k%5)*10-20);run(3)}G.up()}}
           if(s.order[s.tool]!=='style'){out.push(m+" stuck at "+s.order[s.tool]+" "+JSON.stringify(G.hint())+" "+s.areas.map(a=>a.done?"-":a.left.toFixed(1)));break}
           run(60);for(const k of ['color','horns','outfit'])G.choose(k,s.wish[k]);G.finish();run(300);if(s.stars!==3)out.push(m+' stars '+s.stars);G.next()}
-        return [out.join(),s.n,s.save.got,Object.keys(s.save.album).length]})()`); check('six monsters in a row can be finished by hand', r[0] === '' && r[1] === (only === '5' ? 12 : 6) && r[2] === r[1] && r[3] === 6, r.join(' '));
+        return [out.join(),s.n,s.save.got,Object.keys(s.save.album).length]})()`); check('six monsters in a row can be finished by hand', r[0] === '' && r[1] === (only === '5' ? 12 : 6) && r[2] === r[1] && r[3] === 6, r.join(' ')); if (only === '5') { const f = await st('Object.keys(faces).map(k=>k+":"+Object.keys(faces[k]).join("+"))'); check('every cleaning job gets its own reaction', f.length === 8 && new Set(f.map(x => x.split(':')[1])).size === 8, f.join(' ')); }
     }
   } catch (e) { check('ran to the end', false, String(e).slice(0, 300)); }
-  check('no ad buttons without Y8', await st("!['super','peek','retry'].some(k=>G.offer(k))&&!MM.Y8.canAd()")); check('nothing but the Y8 script is asked for outside', !outside.length, outside.join()); check('no page errors', !errs.length, errs.slice(0, 5).join(' | ')); await br.close(); srv.close(); console.log(fails + ' failed'); process.exit(fails ? 1 : 0);
+  check('no ad buttons without Y8', await st("!['super','item','retry'].some(k=>G.offer(k))&&!MM.Y8.canAd()")); check('nothing but the Y8 script is asked for outside', !outside.length, outside.join()); check('no page errors', !errs.length, errs.slice(0, 5).join(' | ')); await br.close(); srv.close(); console.log(fails + ' failed'); process.exit(fails ? 1 : 0);
 });
