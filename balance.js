@@ -26,6 +26,11 @@ MM.BAL = {
   JIGGLE: { K: 170, D: 11, PUSH: 0.55, MAX: 26 },
   MOOD: { sponge: 0.35, shower: 0.25, clipper: 0.2, style: 0.2 }, // how much each step cheers it up; adds to 1
   SOUND: { VOLUME: 0.55, SCRUB: 0.5, WATER: 0.32, BUZZ: 0.13, FULL_SPEED: 900 },
+  // the picture turns over when this tool comes up, one entry per customer; the last entry is for everyone after
+  HIDE: [null, 'style', 'clipper', 'shower', 'sponge'],
+  LOOK: 2.5,           // but never before this many seconds of work
+  PEEKS: 1, PEEK: 1.6, // peeks per customer, and how long one lasts
+  FLIP: 0.3,           // seconds to turn the picture
   // looks to choose from: hue, saturation, lightness
   COLORS: { pink: [335, 82, 68], teal: [174, 62, 46], gold: [43, 95, 57], violet: [265, 62, 63] },
   HORNS: ['devil', 'ram', 'antler', 'unicorn'],

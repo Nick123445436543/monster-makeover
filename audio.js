@@ -24,6 +24,7 @@ MM.Audio = (function () {
     step: function () { tone(95, 48, 0.16, 0.6); puff(300, 0.09, 0.3); }, pop: function () { var f = 600 + Math.random() * 900; tone(f, f * 1.7, 0.06, 0.13); }, snip: function () { puff(3200 + Math.random() * 1500, 0.05, 0.4); },
     area: function (n) { var f = SCALE[Math.min(n, SCALE.length - 1)]; tone(f, f, 0.5, 0.3); tone(f * 2, f * 2, 0.35, 0.12); },
     tool: function () { [0, 2, 4, 7].forEach(function (i, k) { tone(SCALE[i], SCALE[i], 0.35, 0.22, 'triangle', k * 0.07); }); }, pick: function () { tone(420, 760, 0.12, 0.3, 'triangle'); puff(900, 0.12, 0.25); }, dye: function () { tone(260, 900, 0.5, 0.2); puff(700, 0.4, 0.3); },
+    flip: function () { puff(1500, 0.14, 0.45); tone(330, 220, 0.12, 0.15, 'triangle'); },
     photo: function () { puff(5000, 0.07, 0.7); setTimeout(function () { puff(2600, 0.09, 0.5); }, 90); }, star: function (n) { var f = SCALE[n * 2 + 2]; tone(f, f, 0.6, 0.35, 'triangle'); tone(f * 1.5, f * 1.5, 0.6, 0.16); }, miss: function () { tone(210, 150, 0.25, 0.25, 'triangle'); }
   };
   return { init: init, play: function (k, v) { if (ac && !muted && ONE[k]) ONE[k](v); },

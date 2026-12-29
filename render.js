@@ -63,6 +63,16 @@ MM.Render = (function () {
   function button(k, x, y, r, act) { var p = 1 + Math.sin(G.s.clock * 5) * 0.04, h = over(x - r, y - r, r * 2, r * 2); r *= h ? 1.08 : p; g.fillStyle = 'rgba(40,20,40,.25)'; g.beginPath(); g.arc(x, y + r * 0.13, r, 0, TAU); g.fill(); g.fillStyle = '#3fae4f'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = '#62d266'; g.beginPath(); g.arc(x, y - r * 0.07, r * 0.88, 0, TAU); g.fill(); icon(g, k, x, y - r * 0.04, r / 52); box.push([x - r, y - r, r * 2, r * 2, act]); }
   function over(x, y, w, h) { return V.px >= x && V.py >= y && V.px <= x + w && V.py <= y + h; }
   function frame(c, x, y, w, h, tilt, clip) { g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(tilt); g.fillStyle = 'rgba(40,20,40,.22)'; g.fillRect(-w / 2 + 5, -h / 2 + 8, w, h); g.fillStyle = '#fffaf0'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, w * 0.04); g.fill(); var m = w * 0.055; g.drawImage(c, -w / 2 + m, -h / 2 + m, w - m * 2, h - m * 2); if (clip) { g.fillStyle = '#ff5f7e'; g.beginPath(); g.arc(0, -h / 2 + m * 0.7, w * 0.045, 0, TAU); g.fill(); } g.restore(); }
+  function wanted() { // the wanted picture, or its back with an eye when it can be peeked at
+    var s = G.s, p = V.pic, x = p[0], y = p[1], w = p[2], h = p[3], f = Math.abs(Math.cos(s.flip * Math.PI)), u = w / 226, hot = G.canPeek() && over(x, y, w, h); g.save(); g.translate(x + w / 2, y + h / 2); g.scale(Math.max(0.02, f) * (hot ? 1.04 : 1), hot ? 1.04 : 1); g.translate(-x - w / 2, -y - h / 2);
+    if (s.flip < 0.5) frame(s.wishPic, x, y, w, h, -0.03, true); else {
+      g.translate(x + w / 2, y + h / 2); g.rotate(-0.03); g.scale(u, u); g.fillStyle = 'rgba(40,20,40,.22)'; g.fillRect(-108, -124, 226, 264); g.fillStyle = '#fffaf0'; g.beginPath(); g.roundRect(-113, -132, 226, 264, 9); g.fill(); g.fillStyle = '#8a7bf0'; g.beginPath(); g.roundRect(-101, -120, 202, 240, 8); g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.13)'; for (var i = -4; i < 5; i++) for (var j = -4; j < 5; j++) if ((i + j) % 2) { g.beginPath(); g.arc(i * 28, j * 30, 9, 0, TAU); g.fill(); } g.restore(); eye(s.peeks > 0, G.canPeek() ? 1 + Math.sin(s.clock * 4) * 0.05 : 1); g.fillStyle = '#ff5f7e'; g.beginPath(); g.arc(0, -124, 10, 0, TAU); g.fill(); }
+    g.restore(); if (G.canPeek()) box.push([x, y, w, h, 'peek']);
+  }
+  function eye(open, z) { // open: one peek left. shut: none
+    g.save(); g.scale(z, z); g.lineWidth = 9; g.lineCap = 'round'; g.strokeStyle = INK; if (!open) g.globalAlpha = 0.45; g.beginPath(); g.moveTo(-62, 0); if (open) { g.quadraticCurveTo(0, -66, 62, 0); g.quadraticCurveTo(0, 66, -62, 0); g.closePath(); g.fillStyle = '#fffdf6'; g.fill(); g.stroke(); g.fillStyle = '#e8883a'; g.beginPath(); g.arc(0, 0, 25, 0, TAU); g.fill(); g.fillStyle = INK; g.beginPath(); g.arc(0, 0, 14, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-7, -9, 6, 0, TAU); g.fill(); }
+    else { g.quadraticCurveTo(0, 50, 62, 0); g.moveTo(-34, 22); g.lineTo(-44, 40); g.moveTo(0, 28); g.lineTo(0, 50); g.moveTo(34, 22); g.lineTo(44, 40); g.stroke(); } g.restore();
+  }
   function starAt(x, y, r, on) { g.lineJoin = 'round'; A.star(g, x, y, r); g.fillStyle = on ? '#ffd034' : 'rgba(90,60,90,.3)'; g.fill(); g.lineWidth = r * 0.14; g.strokeStyle = on ? '#c77d12' : 'rgba(70,40,70,.35)'; g.stroke(); if (on) { A.star(g, x - r * 0.08, y - r * 0.1, r * 0.6); g.fillStyle = 'rgba(255,255,255,.4)'; g.fill(); } }
 
   function draw() {
@@ -71,7 +81,7 @@ MM.Render = (function () {
     g.fillStyle = 'rgba(90,30,50,.25)'; g.beginPath(); g.ellipse(V.mx - off, V.floor + 4 * u, (210 - hop) * V.z, 26 * V.z, 0, 0, TAU); g.fill();
     g.save(); g.translate(V.mx - off, V.floor - hop * V.z); g.scale(V.z, V.z); var sq = Math.max(-0.14, Math.min(0.14, s.squash)); g.transform(1 + sq * 0.7, 0, -s.lean * 0.004 + (s.mode === 'walk' ? Math.sin(walk * Math.PI * 4) * 0.05 : 0), 1 - sq + breathe, 0, 0); g.translate(0, -325); monster(g, false); g.restore();
     g.save(); g.translate(V.mx, V.my); g.scale(V.z, V.z); particles(); g.restore();
-    frame(s.wishPic, V.pic[0], V.pic[1], V.pic[2], V.pic[3], -0.03, true); steps(); if (s.mode === 'work' && B.ORDER[s.tool] === 'style') panel(); if (s.mode === 'work' || s.mode === 'walk') hand(); if (s.mode === 'done') result(); speaker(); tool();
+    wanted(); steps(); if (s.mode === 'work' && B.ORDER[s.tool] === 'style') panel(); if (s.mode === 'work' || s.mode === 'walk') hand(); if (s.mode === 'done') result(); speaker(); tool();
   }
   function particles() {
     var s = G.s, c = G.fur();
@@ -100,13 +110,13 @@ MM.Render = (function () {
   }
   function hand() {
     var h = G.hint(), s = G.s, u = V.u, t = s.clock * 5, x, y; if (!h) return;
-    if (h.card || h.done) { if (h.done) { x = V.done[0]; y = V.done[1]; } else { var b = box.filter(function (b) { return b[5] === h.card[0] && b[6] === h.card[1]; })[0]; x = b[0] + b[2] / 2; y = b[1] + b[3] / 2; } icon(g, 'hand', x, y + 10 * u + Math.sin(t) * 7 * u, u * 0.75); return; }
+    if (h.card || h.done || h.peek) { if (h.peek) { x = V.pic[0] + V.pic[2] / 2; y = V.pic[1] + V.pic[3] * 0.55; } else if (h.done) { x = V.done[0]; y = V.done[1]; } else { var b = box.filter(function (b) { return b[5] === h.card[0] && b[6] === h.card[1]; })[0]; x = b[0] + b[2] / 2; y = b[1] + b[3] / 2; } icon(g, 'hand', x, y + 10 * u + Math.sin(t) * 7 * u, u * 0.75); return; }
     x = V.mx + h.x * V.z + Math.sin(t * 1.3) * 46 * V.z; y = V.my + h.y * V.z + Math.sin(t * 0.65) * 20 * V.z; g.globalAlpha = 0.95; icon(g, B.ORDER[s.tool], x, y, V.z * 1.15, true); icon(g, 'hand', x + 8 * V.z, y + 8 * V.z, V.z * 0.95); g.globalAlpha = 1;
   }
   function tool() { var s = G.s, k = B.ORDER[s.tool]; if (s.mode === 'work' && k !== 'style' && !s.wait && s.ptr.in && !V.touch) { cv.style.cursor = 'none'; var j = s.ptr.down && k === 'clipper' ? Math.sin(s.clock * 90) * 2 : 0; icon(g, k, V.px + j, V.py - (k === 'shower' ? 24 * V.z : 0), V.z * (s.ptr.down ? 1.1 : 1.22), true); } else cv.style.cursor = box.some(function (b) { return over(b[0], b[1], b[2], b[3]); }) ? 'pointer' : 'default'; if (V.touch && s.ptr.down && s.mode === 'work' && k !== 'style') icon(g, k, V.px, V.py, V.z * 1.1, true); }
   function result() {
     var s = G.s, u = V.u, t = s.t; if (t < 0.25) { g.fillStyle = 'rgba(255,255,255,' + (1 - t / 0.25) + ')'; g.fillRect(0, 0, V.w, V.h); } if (t < B.PHOTO) return; var q = Math.min(1, (t - B.PHOTO) / 0.3), e = 1 - Math.pow(1 - q, 3);
-    g.fillStyle = 'rgba(58,36,56,' + 0.5 * e + ')'; g.fillRect(0, 0, V.w, V.h); var w = Math.min(V.w * 0.36, V.h * 0.42, 330 * u), h = w * 1.13, cx = V.w / 2, y = V.h * 0.5 - h * 0.42 + (1 - e) * V.h * 0.6, gap = w * 0.16;
+    g.fillStyle = 'rgba(58,36,56,' + 0.5 * e + ')'; g.fillRect(0, 0, V.w, V.h); if (s.stars < 3) wanted(); var w = Math.min(V.w * 0.36, V.h * 0.42, 330 * u), h = w * 1.13, cx = V.w / 2, y = V.h * 0.5 - h * 0.42 + (1 - e) * V.h * 0.6, gap = w * 0.16;
     if (V.tall) { w = Math.min(V.w * 0.42, 290 * u); h = w * 1.13; gap = 16 * u; y = V.h * 0.46 - h * 0.5 + (1 - e) * V.h * 0.6; }
     frame(s.before, cx - gap / 2 - w, y, w, h, -0.05); frame(s.after, cx + gap / 2, y - h * 0.03, w * 1.04, h * 1.04, 0.04); g.fillStyle = '#ffd034'; g.strokeStyle = '#fffaf0'; g.lineWidth = 5 * u; g.beginPath(); var a = w * 0.13, ay = y + h / 2; g.moveTo(cx - a, ay - a * 0.42); g.lineTo(cx, ay - a * 0.42); g.lineTo(cx, ay - a); g.lineTo(cx + a * 1.1, ay); g.lineTo(cx, ay + a); g.lineTo(cx, ay + a * 0.42); g.lineTo(cx - a, ay + a * 0.42); g.closePath(); g.stroke(); g.fill();
     for (var i = 0; i < 3; i++) { var n = Math.max(0, Math.min(1, (t - B.PHOTO - i * 0.35) / 0.18)), r = (i === 1 ? 52 : 43) * u * (n < 1 ? 0.4 + n * 0.85 : 1); if (n > 0) starAt(cx + (i - 1) * 112 * u, y - (i === 1 ? 72 : 58) * u, r, i < s.stars); }
@@ -117,7 +127,7 @@ MM.Render = (function () {
 
   // ---- input and loop
   function at(e) { V.px = e.clientX; V.py = e.clientY; V.touch = e.pointerType === 'touch'; return [(e.clientX - V.mx) / V.z, (e.clientY - V.my) / V.z]; }
-  function act(b) { if (b[4] === 'pick') G.choose(b[5], b[6]); if (b[4] === 'finish') G.finish(); if (b[4] === 'next') G.next(); if (b[4] === 'mute') MM.Audio.mute(); }
+  function act(b) { if (b[4] === 'pick') G.choose(b[5], b[6]); if (b[4] === 'finish') G.finish(); if (b[4] === 'next') G.next(); if (b[4] === 'peek') G.peek(); if (b[4] === 'mute') MM.Audio.mute(); }
   function start() {
     G = MM.Game; layout(); addEventListener('resize', layout); G.start();
     cv.addEventListener('pointermove', function (e) { (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(function (q) { G.move.apply(null, at(q)); }); });

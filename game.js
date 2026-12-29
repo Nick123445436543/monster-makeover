@@ -15,7 +15,7 @@ MM.Game = (function () {
 
   function customer() {
     var w = B.WISHES[s.n] || { who: s.n % A.WHO.length, color: pick(Object.keys(B.COLORS)), horns: pick(B.HORNS), outfit: pick(B.OUTFITS) };
-    s.wish = w; s.M = A.WHO[w.who]; s.look = { color: null, horns: null, outfit: null }; s.mode = 'walk'; s.t = 0; s.tool = 0; s.idle = 0; s.touched = false; s.stars = 0; s.dye = 1; s.shines = []; s.wait = 0; s.steps = 0; s.after = null; s.jump = 0;
+    s.wish = w; s.M = A.WHO[w.who]; s.look = { color: null, horns: null, outfit: null }; s.mode = 'walk'; s.t = 0; s.tool = 0; s.idle = 0; s.touched = false; s.stars = 0; s.dye = 1; s.shines = []; s.wait = 0; s.steps = 0; s.after = null; s.jump = 0; s.peeks = B.PEEKS; s.peek = 0; s.flip = 0; s.hid = false;
     paint(); dirty(); hairy(); begin(0); s.before = MM.Render.photo(); s.wishPic = MM.Render.wish(w, s.M); s.cards = MM.Render.cards(s.M); au.play('grumble');
   }
   function dirty() {
@@ -75,9 +75,14 @@ MM.Game = (function () {
     });
     if (all && !s.wait) { s.wait = B.NEXT_TOOL; au.play('tool'); s.squashV += 2.2; }
   }
+  function hidden() { // is the wanted picture turned over?
+    var h = B.HIDE[Math.min(s.n, B.HIDE.length - 1)]; return !!h && s.mode === 'work' && s.t >= B.LOOK && s.tool >= B.ORDER.indexOf(h) && s.peek <= 0;
+  }
+  function canPeek() { return hidden() && s.peeks > 0; }
+  function peek() { if (canPeek()) { s.peeks--; s.peek = B.PEEK; s.idle = 0; } }
   function hint() { // where the pointing hand should work, or null
     var H = B.HINT; if (s.mode !== 'work' || s.wait) return null; var t = B.ORDER[s.tool];
-    if (t === 'style') { if (s.idle < H.STYLE) return null; var k = ['color', 'horns', 'outfit'].filter(function (k) { return s.look[k] !== s.wish[k]; })[0]; return k ? { card: [k, s.wish[k]] } : { done: true }; }
+    if (t === 'style') { if (s.idle < H.STYLE) return null; if (hidden()) return s.peeks ? { peek: true } : ready() ? { done: true } : null; var k = ['color', 'horns', 'outfit'].filter(function (k) { return s.look[k] !== s.wish[k]; })[0]; return k ? { card: [k, s.wish[k]] } : { done: true }; }
     if (s.ptr.down && s.touched || s.idle < (s.touched ? H.IDLE : H.FIRST)) return null;
     var best = -1, v = 0; s.areas.forEach(function (a, i) { if (!a.done && a.left > v) { v = a.left; best = i; } }); if (best < 0) return null;
     if (t === 'clipper') { var hs = s.hair.filter(function (h) { return h.area === best; }), h = hs[0]; return { x: h.x + Math.cos(h.a) * h.len * 0.5, y: h.y + Math.sin(h.a) * h.len * 0.5 }; }
@@ -102,6 +107,7 @@ MM.Game = (function () {
   function step(dt) {
     var J = B.JIGGLE, p = s.ptr, t = B.ORDER[s.tool]; s.clock += dt; s.t += dt; s.idle += dt;
     s.leanV += (-s.lean * J.K - s.leanV * J.D) * dt; s.lean = Math.max(-J.MAX, Math.min(J.MAX, s.lean + s.leanV * dt)); s.squashV += (-s.squash * J.K - s.squashV * J.D * 0.8) * dt; s.squash += s.squashV * dt;
+    s.peek = Math.max(0, s.peek - dt); var hid = hidden(); if (hid !== s.hid) { s.hid = hid; au.play('flip'); } s.flip = Math.max(0, Math.min(1, s.flip + (hid ? dt : -dt) / B.FLIP));
     if (s.dye < 1) s.dye = Math.min(1, s.dye + dt / B.DYE);
     var v = Math.min(1, (p.speed || 0) / dt / B.SOUND.FULL_SPEED); p.speed = 0; s.work = (s.work || 0) + (v - (s.work || 0)) * 0.25; var on = p.down && s.mode === 'work' && !s.wait; au.work(t, on ? (t === 'sponge' ? s.work : 0.6 + s.work * 0.4) : 0);
     if (on && t === 'shower') { use(p.x, p.y, B.TOOLS.shower.still); for (var k = 0; k < 2; k++) part({ k: 'drop', x: p.x + (rnd() - 0.5) * 84, y: p.y - 40, vx: (rnd() - 0.5) * 50, vy: 520 + rnd() * 160, g: 500, life: 0.32, s: 3 + rnd() * 3 }); }
@@ -110,5 +116,5 @@ MM.Game = (function () {
     if (s.mode === 'done') { var show = Math.min(3, Math.floor((s.t - B.PHOTO) / 0.35) + 1); while (s.starsShown < show) { au.play(s.starsShown < s.stars ? 'star' : 'miss', s.starsShown); s.starsShown++; } s.jump = s.t < B.PHOTO ? Math.abs(Math.sin(s.t * Math.PI / B.PHOTO * 3)) * 60 : 0; }
     s.parts = s.parts.filter(function (q) { q.t += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; return q.t < q.life; }); s.shines = s.shines.filter(function (q) { q.t += dt; return q.t < 0.7; });
   }
-  return { s: s, start: customer, step: step, move: move, down: down, up: up, choose: choose, ready: ready, finish: finish, next: next, progress: progress, mood: mood, hint: hint, fur: fur, K: K };
+  return { s: s, start: customer, step: step, move: move, down: down, up: up, choose: choose, ready: ready, hidden: hidden, canPeek: canPeek, peek: peek, finish: finish, next: next, progress: progress, mood: mood, hint: hint, fur: fur, K: K };
 })();
