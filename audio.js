@@ -2,12 +2,14 @@
 var MM = globalThis.MM || (globalThis.MM = {});
 MM.Audio = (function () {
   'use strict';
-  var S = MM.BAL.SOUND, ac = null, out, noise, loops = {}, muted = false;
+  var S = MM.BAL.SOUND, ac = null, out, noise, loops = {}, muted = false, held = false;
   var SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093, 2349];
+  function level() { return muted || held ? 0 : S.VOLUME; }
+  function setOut() { if (out) out.gain.setTargetAtTime(level(), ac.currentTime, 0.01); }
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     try {
-      ac = new (window.AudioContext || window.webkitAudioContext)(); var lim = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = muted ? 0 : S.VOLUME; out.connect(lim); lim.connect(ac.destination);
+      ac = new (window.AudioContext || window.webkitAudioContext)(); var lim = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = level(); out.connect(lim); lim.connect(ac.destination);
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); var d = noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       loops.sponge = hiss('bandpass', 900, 0.8); loops.shower = hiss('highpass', 1900, 0.3); loops.clipper = buzz();
     } catch (e) { ac = null; }
@@ -27,7 +29,8 @@ MM.Audio = (function () {
     flip: function () { puff(1500, 0.14, 0.45); tone(330, 220, 0.12, 0.15, 'triangle'); },
     photo: function () { puff(5000, 0.07, 0.7); setTimeout(function () { puff(2600, 0.09, 0.5); }, 90); }, star: function (n) { var f = SCALE[n * 2 + 2]; tone(f, f, 0.6, 0.35, 'triangle'); tone(f * 1.5, f * 1.5, 0.6, 0.16); }, miss: function () { tone(210, 150, 0.25, 0.25, 'triangle'); }
   };
-  return { init: init, play: function (k, v) { if (ac && !muted && ONE[k]) ONE[k](v); },
+  return { init: init, play: function (k, v) { if (ac && !muted && !held && ONE[k]) ONE[k](v); },
     work: function (tool, v) { if (!ac) return; var V = { sponge: S.SCRUB, shower: S.WATER, clipper: S.BUZZ }; for (var k in loops) { var on = k === tool ? v : 0; loops[k].g.gain.setTargetAtTime(on * V[k], ac.currentTime, 0.03); if (on) loops[k].f.setTargetAtTime(loops[k].base * (0.75 + v * 0.6), ac.currentTime, 0.03); } },
-    mute: function () { muted = !muted; if (out) out.gain.setTargetAtTime(muted ? 0 : S.VOLUME, ac.currentTime, 0.01); return muted; }, muted: function () { return muted; } };
+    hold: function (on) { held = !!on; setOut(); }, level: level, // silence for ads; the player's own mute is not touched
+    mute: function () { muted = !muted; setOut(); return muted; }, muted: function () { return muted; } };
 })();

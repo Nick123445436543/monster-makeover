@@ -31,6 +31,9 @@ MM.BAL = {
   LOOK: 2.5,           // but never before this many seconds of work
   PEEKS: 1, PEEK: 1.6, // peeks per customer, and how long one lasts
   FLIP: 0.3,           // seconds to turn the picture
+  // optional ads, each at most once per monster: a rainbow super sponge, one more peek, a second try at the look
+  AD: { FROM: 1,       // the first customer never sees an ad button
+    SUPER_R: 1.55, SUPER_POWER: 0.34, NOTE: 1.8 }, // seconds the "no reward" sign stays
   // looks to choose from: hue, saturation, lightness
   COLORS: { pink: [335, 82, 68], teal: [174, 62, 46], gold: [43, 95, 57], violet: [265, 62, 63] },
   HORNS: ['devil', 'ram', 'antler', 'unicorn'],
