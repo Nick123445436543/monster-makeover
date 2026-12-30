@@ -44,6 +44,23 @@ MM.BAL = {
   GASP: { HOP: 62, WIDE: 1.24 }, CHILL: { SPEED: 75, LEAN: 3.2 }, SNEEZE: { AT: 0.45, KICK: 420, TUFTS: 16 }, ITCH: { SPEED: 26, LEAN: 2.6 }, // jump and eye size of a scare, shivering, how far into the haircut the sneeze comes and how hard it is, itching while bugs sit on it
   TICKLE: { FAR: 1500, GAP: 4, TIME: 0.8 }, // belly rubbing that makes it giggle, shortest time between giggles, and how long one lasts
   MUD: { BLOBS: 46, R: [38, 92], EMPTY: 0.12, DRIP: 0.45, DRIP_W: [8, 14], DRIP_L: [26, 78] }, // DRIP: how many of the bigger blobs run down
+  // the tempers (temper.js). WHO: for each of the twelve, what it does, during which job, after which share of that job. The first one is its main temper
+  TEMPER: { WHO: [
+      [['tickle', 'sponge', 0.14], ['tickle', 'shower', 0.4]], [['thief', 'sponge', 0.2], ['thief', 'shower', 0.35]], [['sleep', 'sponge', 0.25], ['sleep', 'shower', 0.35]], [['mud', 'sponge', 0.15], ['mud', 'shower', 0.4]],
+      [['scared', 'shower', 0], ['scared', 'shower', 0.45]], [['tickle', 'sponge', 0.2], ['thief', 'shower', 0.35]], [['sleep', 'sponge', 0.2], ['mud', 'shower', 0.35], ['sleep', 'clipper', 0.4]], [['thief', 'sponge', 0.35], ['scared', 'shower', 0]],
+      [['mud', 'sponge', 0.2], ['tickle', 'shower', 0.3], ['mud', 'clipper', 0.45]], [['thief', 'sponge', 0.2], ['scared', 'shower', 0], ['sleep', 'shower', 0.5]], [['mud', 'sponge', 0.2], ['scared', 'shower', 0], ['tickle', 'shower', 0.5]], [['thief', 'sponge', 0.15], ['mud', 'sponge', 0.5], ['scared', 'shower', 0], ['sleep', 'shower', 0.45], ['tickle', 'clipper', 0.4]]
+    ],
+    // for each: what is wrong, what to do, the wind-up (mud only), and the thanks. Three or four words
+    SAY: { tickle: ['Too ticklish!', 'Tickle its feet!', '', 'Hee hee! Arms up!'], thief: ['It stole your tool!', 'Pull it back!', '', 'Got it back!'], sleep: ['It fell asleep!', 'Pop the bubble!', '', 'Wide awake!'], mud: ['Splat!', 'Wipe the glass!', 'Uh-oh...', 'Ha ha! All clear!'], scared: ['Scared of water!', 'Pat its head!', '', 'Feeling brave!'] },
+    FEET: 900, PAT: 1000, REACH: 118, // how much tickling and patting it takes, and how close to a foot counts
+    POPS: 2, BUBBLE: [30, 78], SNAP: 250, LOOSE: 0.34, // bubbles to pop, their size, how far to pull the tool, how much easier each let-go makes it
+    WIND: 1.7, WIPE_R: 74, LEFT: 0.1, // seconds the mud thrower aims, size of a wipe, share of the mud that may be left on the glass
+    HELP: 2, AFTER: 1.3, POSE: 0.28, JUMP: 90, LATE: 0.85, // areas that come clean as a thank-you, seconds of joy, seconds to raise the arms, jump of a woken monster; past LATE of a job it lets you finish
+    HINT: [1.1, 5] }, // seconds before the hand shows the cure: the first time it meets this temper, and later
+  SAY: { sponge: 'Scrub off the mud', shower: 'Rinse off the foam', clipper: 'Trim the long fur', style: 'Match the picture', slime: 'Pull off the slime', crack: 'Smash the crust', pull: 'Pluck out the junk', bugs: 'Catch the bugs', teeth: 'Brush its teeth' }, // one line per job, always on screen
+  STARS_SAY: ['', 'Nice try!', 'So close!', 'Perfect match!'],
+  NAMES: ['Grub', 'Blink', 'Noodle', 'Chomp', 'Bean', 'Bramble', 'Rusty', 'Drip', 'Quad', 'Moss', 'Trixie', 'Woolly'], // the twelve, in the order they come
+  MOVE: 0.14, // share of the way the camera goes each picture when the screen changes from cleaning to dressing
   FLIES: 4,            // round a filthy monster; they leave as it gets clean
   TWINKLE: 2.2,        // sparkles a second on a clean monster
   FOAM: { PER_STAMP: 5, R: [9, 24], FILL: 5, MAX: 1 },

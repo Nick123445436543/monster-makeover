@@ -2,7 +2,12 @@
 
 General rules: the zStudio template, /mnt/project-files/CLAUDE.md. Phase 1: core loop prototype. Gate: Nico says the scrubbing feels good.
 
-- Loop: monster walks in, the jobs on its list (`PLAN` in `balance.js`: catch bugs, pull junk, stretch slime, crack crust, sponge, shower, clipper, teeth in a close-up), then pick colour, horns, outfit to match the picture. 1 star per match, at least 1. No fail, no text.
+- Loop: monster walks in, the jobs on its list (`PLAN` in `balance.js`: catch bugs, pull junk, stretch slime, crack crust, sponge, shower, clipper, teeth in a close-up), then pick colour, horns, outfit to match the picture. 1 star per match, at least 1. No fail.
+- Tempers (Nico's pick, 30 Dec 2026, after Y8 rejected Cold Haul as an overused idea): THE mechanic that is ours. A monster stops the cleaning in its own way (tickle, thief, sleep, mud, scared) and only the right treatment helps. All in `temper.js`; who does what and when is `TEMPER.WHO` in `balance.js`. While `s.ep` runs, the tools do nothing. Every cure is a different movement, never a menu; no timer, no way to lose. The first monster must show one within seconds. A new temper needs a face, an arm pose, a sound, four words in `SAY`, a number at the end of `KINDS` and a line in `TRACKING.md`.
+- Words (Nico, 30 Dec 2026; replaces "no text"): one short line per job at the bottom, always there. The pointing hand must still carry the game without reading. Letters: Lilita (`tools/font`), inside `index.html`.
+- Screens: start (`title`), cleaning, wardrobe, score. `V.T` in `layout()` says where the monster stands on each; `camera()` glides between them. Y8 wants a start screen and a way home. On a phone the pull hint must stay on the screen (`far` in `hint`).
+- Y8's rule: a click outside the game pauses AND mutes (`leave` in `render.js`, `hold(on, 'away')` in `audio.js`), and one click brings it back.
+- Rooms: `rooms.js`, four different places, one per three monsters.
 - `balance.js` numbers, wishes, job lists. `monster.js` draws monsters (`WHO` = the twelve, `SHAPES` = five bodies). `stuff.js` draws junk, slime, crust, bugs. `game.js` rules. `render.js` screen, icons, rooms, input, loop. `audio.js` sound.
 - What sets this game apart (Nico, 29 Dec 2026): the monsters feel alive and react to each treatment; realism is not the aim. Every job has its own face and sound (`REACT` in `balance.js`, `react`, `felt`, `face` in `game.js`, drawn by `face` in `monster.js`). A new job needs its own.
 - Two kinds of jobs. Rubbed ones use a grid (`s.cell`) for the rules plus a canvas for the looks, both erased with the same stamps, never with straight-edged fills. Stuck ones are lists in `s.things[job]`; `gone(q)` takes one off. Always ask `s.order` or `G.pending(job)`, never a fixed tool number.
@@ -22,3 +27,5 @@ General rules: the zStudio template, /mnt/project-files/CLAUDE.md. Phase 1: core
 - Store media: `node tools/media.js <folder> stills | promo | video | sound | join`. Run it again after a visible change. Never part of the zip.
 - Touch: one finger plays (`finger` in `render.js`), buttons are at least `FINGER` big for a finger. `node tests/touch.js [folder]` plays every job by touch, upright and sideways, and checks the tracking (about 70 s). Nico says it works on his phone (29 Dec 2026).
 - Check: `node tests/smoke_test.js [screenshot folder]`: five parts at once, about 75 s. One part: add its number.
+- Check: `node tests/temper.js [folder]` (about 40 s): tempers on computer and phone, start screen, pause, rooms. `tests/play.js` holds the shared steps: `play` presses Play, `calm` treats a temper.
+- `tools/media.js` was not run after the 30 Dec 2026 changes: it must learn to press Play and to calm tempers before new store media can be made.

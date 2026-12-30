@@ -103,7 +103,7 @@ MM.Art = (function () {
     [-1, 1].forEach(function (d) { g.fillStyle = '#3657c8'; g.strokeStyle = '#1e2f7c'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(d * 30, y - 34, d * 74, y - 58, d * 92, y - 44); g.quadraticCurveTo(d * 104, y, d * 92, y + 46); g.bezierCurveTo(d * 74, y + 58, d * 30, y + 34, 0, y); g.fill(); g.stroke(); g.fillStyle = '#ffe27a'; [[44, -10], [70, -26], [72, 6], [50, 16], [80, 30]].forEach(function (q) { g.beginPath(); g.arc(q[0] * d, y + q[1], 6, 0, TAU); g.fill(); }); });
     g.fillStyle = '#5478ea'; g.beginPath(); g.roundRect(-19, y - 23, 38, 46, 13); g.fill(); g.stroke();
   }
-  function body(g, M, c, outfit) { // fur, feet, arms and clothes; horns and face are separate
+  function body(g, M, c, outfit, bare) { // bare: without the arms, for temper.js. fur, feet, arms and clothes; horns and face are separate
     var R = rng(M.seed), L = M.line, i, n; clothesBehind(g, outfit, M);
     if (M.ears) [-1, 1].forEach(function (d) { // ears sit beside the eyes, below the horns
       var y = M.eyes[0][1] - 6, x = half(M, y); g.save(); g.translate(d * (x - 12), y); g.scale(d, 1); g.strokeStyle = hsl(c, -30); g.lineWidth = 5;
@@ -122,7 +122,7 @@ MM.Art = (function () {
     var b = M.belly; g.fillStyle = hsl(c, 20, 0.85, -8); g.beginPath(); g.ellipse(b[0], b[1], b[2], b[3], 0, 0, TAU); g.fill();
     g.lineCap = 'round'; for (i = 0; i < 620; i++) { var x = (R() * 2 - 1) * 245, y = top + R() * (300 - top), len = 13 + R() * 17, q = Math.hypot((x - b[0]) / b[2], (y - b[1]) / b[3]) < 1; g.strokeStyle = hsl(c, (q ? 14 : 0) + (R() < 0.5 ? 13 : -11), 0.42); g.lineWidth = 2.5 + R() * 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + x * 0.03, y + len * 0.6, x + x * 0.05 + (R() - 0.5) * 9, y + len); g.stroke(); }
     var sh = g.createLinearGradient(0, 120, 0, 300); sh.addColorStop(0, hsl(c, -35, 0)); sh.addColorStop(1, hsl(c, -35, 0.45)); g.fillStyle = sh; g.fillRect(-300, 100, 600, 220); g.restore();
-    clothesBack(g, outfit, M);
+    clothesBack(g, outfit, M); if (bare) return;
     [-1, 1].forEach(function (d) { // arms hang down in front
       var sx = M.arm[0] * d * 0.93, sy = M.arm[1], ex = d * (M.arm[0] + 32), ey = sy + 142, sl = outfit === 'sweater', j;
       g.lineCap = 'round'; function limb(w, col, t1) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + d * 46, sy + 48, sx + (ex - sx) * t1, sy + (ey - sy) * t1); g.stroke(); }

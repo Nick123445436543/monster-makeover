@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), OUT = path.resolve(process.argv[2] || 'dist/media'), what = process.argv[3] || 'stills', only = process.argv[4], FPS = 60, VIDEO = { w: 1280, h: 720, dpr: 1.5, seconds: 52 };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, path.normalize(q.url === '/' ? '/index.html' : q.url)); fs.readFile(f, (e, d) => {
-  if (!e && f.endsWith('render.js')) { const a = '    wanted(); steps();'; d = String(d); if (!d.includes(a)) throw new Error('render.js changed: the line that draws the buttons is gone'); d = d.replace(a, '    if (window.clean) { tool(); return; }' + a).replace('  function draw() {\n', '  function draw() {\n    if (window.fast && window.fast++ % 6) return;\n'); }
+  if (!e && f.endsWith('render.js')) { const a = "    if (s.mode !== 'done') { wanted(); steps(); }"; d = String(d); if (!d.includes(a)) throw new Error('render.js changed: the line that draws the buttons is gone'); d = d.replace(a, '    if (window.clean) { tool(); return; }' + a).replace('  function draw() {\n', '  function draw() {\n    if (window.fast && window.fast++ % 6) return;\n'); }
   r.writeHead(e ? 404 : 200, { 'content-type': /js$/.test(f) ? 'text/javascript' : /html$/.test(f) ? 'text/html' : 'font/woff2' }); r.end(d); }); });
 
 function clock() { // runs before the game

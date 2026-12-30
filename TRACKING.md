@@ -28,6 +28,9 @@ Ads: 1 super sponge, 2 next item early, 3 second try.
 | `ad_request`, `ad_result` | see `sdk.js` (`AD_CODE`): 1 watched, 2 closed early, 3 no ad ready, 4 too many, 10 ad blocker | Whether Y8 has ads to show |
 | `retry_stars` | 1 to 3 | Stars after the second-try ad |
 | `touch` | 1, once per visit | How many play by touch |
+| `play` | 1, once per visit | Pressed Play on the start screen. Divide by `session_start`: the rest left before playing |
+| `temper` | 1 ticklish, 2 tool thief, 3 sleepy, 4 mud thrower, 5 scared of water | How often each temper came up |
+| `temper_ok` | the same numbers | How often it was treated right. Far below `temper`: players don't understand that one |
 | `quit_where` | the job, or 10 walking in, 11 result, 12 album, 13 free dress-up | The screen that loses players |
 | `quit_monster` | the monster they were on; on the result screen, the one just finished | The monster that loses players |
 | `session_monsters` | monsters finished this visit | How long a visit is, in monsters |

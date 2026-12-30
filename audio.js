@@ -3,9 +3,10 @@
 var MM = globalThis.MM || (globalThis.MM = {});
 MM.Audio = (function () {
   'use strict';
-  var S = MM.BAL.SOUND, ac = null, out, noise, bufs = {}, loops = {}, last = {}, took = {}, muted = false, held = false;
+  var S = MM.BAL.SOUND, ac = null, out, noise, bufs = {}, loops = {}, last = {}, took = {}, muted = false, held = {};
   var SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093, 2349];
-  function level() { return muted || held ? 0 : S.VOLUME; }
+  function quiet() { return held.ad || held.away; }
+  function level() { return muted || quiet() ? 0 : S.VOLUME; }
   function setOut() { if (out) out.gain.setTargetAtTime(level(), ac.currentTime, 0.01); }
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
@@ -38,11 +39,14 @@ MM.Audio = (function () {
     junk: function (k) { if (k === 'duck') { tone(620, 1500, 0.1, 0.3, 'square'); tone(1500, 700, 0.14, 0.22, 'square', 0.11); } if (k === 'can') { tone(1250, 1230, 0.35, 0.22, 'triangle'); tone(2310, 2290, 0.25, 0.12, 'sine', 0.05); } if (k === 'fish') tone(900, 1300, 0.07, 0.2, 'triangle'); }, // the duck squeaks, the can rings
     gasp: function () { tone(330, 980, 0.2, 0.28, 'triangle'); puff(1700, 0.16, 0.25); }, ouch: function () { tone(760, 420, 0.2, 0.22, 'triangle'); }, bling: function () { [7, 9, 11].forEach(function (i, k) { tone(SCALE[i], SCALE[i], 0.5, 0.2, 'sine', k * 0.06); }); },
     chill: function () { for (var i = 0; i < 9; i++) tone(270 + i % 2 * 60, 250, 0.07, 0.17, 'triangle', i * 0.1); }, breathe: function () { tone(300, 620, 0.65, 0.12, 'triangle'); }, achoo: function () { puff(1300, 0.4, 0.9); tone(640, 170, 0.3, 0.32, 'triangle'); },
+    // one for each temper, and one for the wrong treatment
+    snore: function () { for (var i = 0; i < 7; i++) tone(88 + i * 5, 80 + i * 6, 0.12, 0.3, 'triangle', i * 0.1); tone(520, 900, 0.5, 0.08, 'sine', 1.1); }, splat: function () { puff(420, 0.35, 1); tone(230, 50, 0.22, 0.6); }, steal: function () { tone(260, 520, 0.1, 0.3, 'triangle'); tone(400, 860, 0.14, 0.3, 'triangle', 0.13); },
+    whimper: function () { for (var i = 0; i < 4; i++) tone(760 - i * 60, 560 - i * 50, 0.16, 0.22, 'triangle', i * 0.17); }, purr: function () { for (var i = 0; i < 6; i++) tone(120, 105, 0.05, 0.3, 'triangle', i * 0.055); }, nope: function () { tone(190, 130, 0.13, 0.3, 'triangle'); tone(170, 110, 0.15, 0.3, 'triangle', 0.15); },
     photo: function () { puff(5000, 0.07, 0.7); setTimeout(function () { puff(2600, 0.09, 0.5); }, 90); }, star: function (n) { var f = SCALE[n * 2 + 2]; tone(f, f, 0.6, 0.35, 'triangle'); tone(f * 1.5, f * 1.5, 0.6, 0.16); }, miss: function () { tone(210, 150, 0.25, 0.25, 'triangle'); }
   };
-  return { init: init, play: function (k, v) { if (!ac || muted || held) return; if (ONE[k]) ONE[k](v); else recorded(k); }, has: function (k) { return !!ONE[k] || !!S.ONE[k] && !!(MM.SND || {})[k]; },
+  return { init: init, play: function (k, v) { if (!ac || muted || quiet()) return; if (ONE[k]) ONE[k](v); else recorded(k); }, has: function (k) { return !!ONE[k] || !!S.ONE[k] && !!(MM.SND || {})[k]; },
     work: function (tool, v) { for (var k in loops) { if (k === 'music') continue; var on = k === tool ? v : 0, l = loops[k]; l.g.gain.setTargetAtTime(on * S.LOOPS[k], ac.currentTime, S.GLIDE); if (on) l.s.playbackRate.setTargetAtTime(k === 'slime' ? 0.75 + v * 0.75 : 0.85 + v * 0.3, ac.currentTime, S.GLIDE); } },
-    hold: function (on) { held = !!on; setOut(); }, level: level, // silence for ads; the player's own mute is not touched
+    hold: function (on, why) { held[why || 'ad'] = !!on; setOut(); }, level: level, // silence for 'ad' and for 'away', the player clicked outside the game; the player's own mute is not touched
     sleep: function (on) { if (ac) { if (on) ac.suspend(); else ac.resume(); } }, state: function () { return ac && ac.state; }, // another tab or app is in front
     mute: function () { muted = !muted; setOut(); return muted; }, muted: function () { return muted; } };
 })();
