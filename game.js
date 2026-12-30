@@ -27,7 +27,7 @@ MM.Game = (function () {
 
   function customer() {
     var w = wishFor(s.n); s.wish = w; s.who = who(s.n); s.M = A.WHO[s.who]; s.gift = null; s.saved = false; s.album = false; s.look = { color: null, horns: null, outfit: null }; s.mode = 'walk'; s.t = 0; s.tool = 0; s.idle = 0; s.touched = false; s.stars = 0; s.paid = 0; s.dye = 1; s.shines = []; s.wait = 0; s.steps = 0; s.after = null; s.jump = 0; s.used = {}; s.adNote = 0; s.order = plan(s.n); s.grab = null; s.ep = null; s.bare = null; s.boon = s.boonT = 0; s.eps = TP.plan(s.who, s.order); s.swing = 0; s.shake = 0; s.tickle = 0; s.belly = 0; s.lastTickle = -9; s.act = []; s.hop = 0; s.sneezed = false; s.gold = s.n === B.GOLD.FIRST || s.n > B.GOLD.FIRST && rnd() < B.GOLD.CHANCE; s.extra = []; s.extraShown = 0; s.duck = null; s.rush = 0;
-    paint(); dirty(); s.hair = []; if (has('clipper')) hairy(); s.things = {}; ['bugs', 'pull', 'slime', 'crack'].forEach(function (k) { if (has(k)) s.things[k] = stick(k); }); s.zoom = 0; s.mouth = has('teeth') ? jaws() : []; if (has('teeth')) s.things.teeth = s.mouth.slice(); begin(0); s.before = MM.Render.photo(); s.wishPic = MM.Render.wish(w, s.M); s.cards = MM.Render.cards(s.M); au.play('grumble');
+    paint(); TP.prepare(s); dirty(); s.hair = []; if (has('clipper')) hairy(); s.things = {}; ['bugs', 'pull', 'slime', 'crack'].forEach(function (k) { if (has(k)) s.things[k] = stick(k); }); s.zoom = 0; s.mouth = has('teeth') ? jaws() : []; if (has('teeth')) s.things.teeth = s.mouth.slice(); begin(0); s.before = MM.Render.photo(); s.wishPic = MM.Render.wish(w, s.M); s.cards = MM.Render.cards(s.M); au.play('grumble');
   }
   function plan(n) { var P = B.PLAN; return P[n < P.length ? n : B.AGAIN + (n - P.length) % (P.length - B.AGAIN)]; }
   function has(k) { return s.order.indexOf(k) >= 0; }
@@ -190,7 +190,7 @@ MM.Game = (function () {
     });
   }
   function hint() { // where the pointing hand should work, or null
-    var H = B.HINT; if (s.mode !== 'work' || s.wait) return null; if (s.ep) return TP.hint(s); var t = s.order[s.tool];
+    var H = B.HINT; if (s.mode !== 'work') return null; if (s.ep) return TP.hint(s); if (s.wait) return null; var t = s.order[s.tool];
     if (t === 'style') { if (s.free || s.idle < H.STYLE) return null; var k = ['color', 'horns', 'outfit'].filter(function (k) { return s.look[k] !== s.wish[k]; })[0]; return k ? { card: [k, s.wish[k]] } : { done: true }; }
     if (s.ptr.down && s.touched || s.idle < (s.touched ? H.IDLE : H.FIRST)) return null;
     if (s.things[t]) { var q = s.things[t].slice().sort(function (a, b) { return b.hits - a.hits || a.seed - b.seed; })[0]; return q ? t === 'crack' || t === 'bugs' ? { x: q.x, y: q.y - q.lift, tap: true } : t === 'teeth' ? { x: q.x, y: q.y } : { x: q.x, y: q.y, far: need(q) * 1.12, dx: (q.x < 0 ? -1 : 1) * need(q) * 1.05, dy: need(q) * (q.y > 60 ? -0.35 : 0.35) } : null; }
@@ -233,7 +233,7 @@ MM.Game = (function () {
     if (!p.down && s.mode === 'work' && s.things[t] && t !== 'teeth') { var o = nearest(x, y); if (o && o !== s.over) o.wob = 0.45; s.over = o; } // it stirs under the pointer
     p.x = x; p.y = y; p.in = true;
   }
-  function down(x, y) { au.init(); move(x, y); s.ptr.down = true; var T = B.TOOLS[s.order[s.tool]]; if (s.mode !== 'work' || s.wait) return; if (busy()) { TP.down(s, x, y); return; } if (!T) { poke(x, y); return; } if (T.gap) { use(x, y); return; } if (s.order[s.tool] === 'bugs') { swat(x, y); return; } if (s.order[s.tool] === 'crack') { tap(x, y); return; } s.grab = nearest(x, y); if (s.grab) { s.gx = x - s.grab.dx; s.gy = y - s.grab.dy; s.touched = true; } }
+  function down(x, y) { au.init(); move(x, y); s.ptr.down = true; var T = B.TOOLS[s.order[s.tool]]; if (s.mode !== 'work') return; if (busy()) { TP.down(s, x, y); return; } if (s.wait) return; if (!T) { poke(x, y); return; } if (T.gap) { use(x, y); return; } if (s.order[s.tool] === 'bugs') { swat(x, y); return; } if (s.order[s.tool] === 'crack') { tap(x, y); return; } s.grab = nearest(x, y); if (s.grab) { s.gx = x - s.grab.dx; s.gy = y - s.grab.dy; s.touched = true; } }
   function up() { s.ptr.down = false; TP.up(s); if (s.grab) { s.grab.loose = Math.min(0.85, s.grab.loose + B.TOOLS[s.order[s.tool]].loose); s.grab.wob = 1; s.grab = null; } }
   function step(dt) {
     var J = B.JIGGLE, p = s.ptr, t = s.order[s.tool]; s.clock += dt; s.iris = Math.min(1, s.iris + dt / B.IRIS); s.adNote = Math.max(0, s.adNote - dt); if (s.duck) { s.duck.t += dt; s.duck.wob = Math.max(0, s.duck.wob - dt * 2.5); } if (s.prize && (s.prize.t += dt) > B.PRIZE) s.prize = null; s.t += dt; s.idle += dt;
@@ -254,6 +254,6 @@ MM.Game = (function () {
     if (s.mode === 'done' && s.t < B.PHOTO && rnd() < 7 * dt) part({ k: 'note', x: (rnd() < 0.5 ? -1 : 1) * (190 + rnd() * 90), y: -60 - rnd() * 160, vx: (rnd() - 0.5) * 60, vy: -110, g: 0, life: 1.3, s: 20 + rnd() * 10, r: (rnd() - 0.5) * 0.5, c: pick(['#ff5f7e', '#5478ea', '#ffb52e', '#58c47a']) });
     s.parts = s.parts.filter(function (q) { q.t += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; return q.t < q.life; }); s.shines = s.shines.filter(function (q) { q.t += dt; return q.t < 0.7; });
   }
-  TP.setup({ layer: layer, wipe: wipe, fur: fur, progress: progress, part: part, store: store });
+  TP.setup({ layer: layer, wipe: wipe, fur: fur, progress: progress, part: part, store: store, pending: pending, K: K });
   return { s: s, start: customer, step: step, rest: rest, boo: boo, move: move, down: down, up: up, choose: choose, ready: ready, offer: offer, watch: watch, finish: finish, next: next, open: open, squeak: squeak, owned: owned, coming: coming, who: who, pending: pending, need: need, dress: dress, album: function (on) { s.album = on; s.idle = 0; s.ptr.down = false; }, progress: progress, mood: mood, face: face, hint: hint, fur: fur, K: B.SOFT };
 })();

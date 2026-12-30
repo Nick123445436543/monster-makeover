@@ -123,7 +123,10 @@ MM.Art = (function () {
     g.lineCap = 'round'; for (i = 0; i < 620; i++) { var x = (R() * 2 - 1) * 245, y = top + R() * (300 - top), len = 13 + R() * 17, q = Math.hypot((x - b[0]) / b[2], (y - b[1]) / b[3]) < 1; g.strokeStyle = hsl(c, (q ? 14 : 0) + (R() < 0.5 ? 13 : -11), 0.42); g.lineWidth = 2.5 + R() * 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + x * 0.03, y + len * 0.6, x + x * 0.05 + (R() - 0.5) * 9, y + len); g.stroke(); }
     var sh = g.createLinearGradient(0, 120, 0, 300); sh.addColorStop(0, hsl(c, -35, 0)); sh.addColorStop(1, hsl(c, -35, 0.45)); g.fillStyle = sh; g.fillRect(-300, 100, 600, 220); g.restore();
     clothesBack(g, outfit, M); if (bare) return;
-    [-1, 1].forEach(function (d) { // arms hang down in front
+    arms(g, M, c, outfit); clothesFront(g, outfit, M);
+  }
+  function arms(g, M, c, outfit) { // they hang down in front. Their own dice, so temper.js can draw exactly the same arms alone
+    var R = rng(M.seed + 5); [-1, 1].forEach(function (d) {
       var sx = M.arm[0] * d * 0.93, sy = M.arm[1], ex = d * (M.arm[0] + 32), ey = sy + 142, sl = outfit === 'sweater', j;
       g.lineCap = 'round'; function limb(w, col, t1) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + d * 46, sy + 48, sx + (ex - sx) * t1, sy + (ey - sy) * t1); g.stroke(); }
       for (j = 0; j < 9; j++) { var t = j / 8, px = sx + (ex - sx) * t + d * (24 * Math.sin(t * 3.1) + 24), py = sy + (ey - sy) * t; tuft(g, px - d * 12, py, d > 0 ? 0.9 : Math.PI - 0.9, 34, 24, 0); g.fillStyle = hsl(c, -12); g.fill(); }
@@ -133,7 +136,6 @@ MM.Art = (function () {
       if (sl) { limb(72, '#b93640', 0.62); limb(62, '#ef5b4c', 0.6); }
       g.fillStyle = HORN; g.strokeStyle = HORN_D; g.lineWidth = 3; for (j = -1; j < 2; j++) { g.beginPath(); g.ellipse(ex + j * 17, ey + 27, 8, 13, -j * 0.25, 0, TAU); g.fill(); g.stroke(); }
     });
-    clothesFront(g, outfit, M);
   }
   // f: mood 0 to 1, lx/ly look direction -1 to 1, shut 0 to 1, open 0 to 1 (mouth)
   var TEETH = { fangs: [-0.5, 0.5], buck: [-0.17, 0.17], one: [0.42] };
@@ -167,5 +169,5 @@ MM.Art = (function () {
   function whole(g, M, look, mood) { // a finished monster, for the pictures
     var c = MM.BAL.COLORS[look.color] || M.fur; horns(g, look.horns, M, false); body(g, M, c, look.outfit); face(g, M, c, { mood: mood, lx: 0, ly: 0.1, shut: 0, open: 0 }); horns(g, look.horns, M, true);
   }
-  return { WHO: WHO, rng: rng, hsl: hsl, outline: outline, normal: normal, half: half, tuft: tuft, horns: horns, body: body, face: face, whole: whole, star: star, clothes: function (g, k, M) { clothesBehind(g, k, M); clothesBack(g, k, M); clothesFront(g, k, M); } };
+  return { WHO: WHO, rng: rng, hsl: hsl, outline: outline, normal: normal, half: half, tuft: tuft, horns: horns, body: body, arms: arms, face: face, whole: whole, star: star, clothes: function (g, k, M) { clothesBehind(g, k, M); clothesBack(g, k, M); clothesFront(g, k, M); } };
 })();
